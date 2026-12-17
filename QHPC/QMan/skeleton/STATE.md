@@ -19,15 +19,20 @@ Last update: {{DATE}}
 
 ## What is measured
 
-| what | value | date | machine | how | where the raw data is |
-|---|---|---|---|---|---|
-| <to fill in> | | | | | |
+| what | value | date | source | configuration |
+|---|---|---|---|---|
+| <to fill in> | | | | |
 
 Rules for the table:
 
-- **every row has a date and a machine**: the same number on another machine is another number;
+- **every row has an ISO date and a configuration**: the same number on another configuration is
+  another number;
 - if the value is a ratio, state **against what** (same memory, same tokens, same batch);
-- the "how" column is the protocol in three words, and "where the raw data is" points at the file.
+- `source` is a raw artifact under `docs/bench/` with its SHA-256 hash
+  (`docs/bench/<path>#sha256=<64 hex>`), or a command identifier declared in `QMEASURE.json`
+  (`cmd:<id>`);
+- `configuration` is an identifier defined in `QMEASURE.json`; the environment definition lives
+  there.
 
 ## What is NOT approved
 

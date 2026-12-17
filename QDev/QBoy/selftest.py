@@ -149,6 +149,18 @@ def main():
         and "CURRENT-STATE.md" in (other / ".gitignore").read_text(encoding="utf-8"),
         result.stderr.strip(),
     )
+    state_text = (
+        (other / "STATE.md").read_text(encoding="utf-8")
+        if (other / "STATE.md").is_file()
+        else ""
+    )
+    check(
+        "STATE.md uses the five-column schema",
+        "| what | value | date | source | configuration |" in state_text
+        and "machine | how" not in state_text
+        and "where the raw data" not in state_text,
+        "STATE.md header is not the five-column schema",
+    )
 
     # 6. name already taken: writes the alternative and declares it, without touching the file
     taken = base / "project-c"
