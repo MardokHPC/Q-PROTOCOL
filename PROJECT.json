@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "protocol": "QBoy-1",
+  "project": "Q-PROTOCOL",
+  "version": "0.1.0",
+  "version_file": "VERSION",
+  "branch": "main",
+  "live_state": "HANDOFF.md",
+  "agents": "AGENTS.md",
+  "release_commit": null,
+  "tag": null,
+  "manifest": null,
+  "manifest_n": null,
+  "image": null,
+  "image_id": null,
+  "updated": "2026-12-17"
+}
