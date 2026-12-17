@@ -432,6 +432,110 @@ def main():
         r_missing.stderr.strip()[:200],
     )
 
+    # 16. hook dispatcher: extensions in tools/checks/*.py on the staged index
+    if not HAS_GIT:
+        check("hook dispatcher: absent tools/checks is a no-op", True, "skipped: git not available")
+        check("hook dispatcher: failing extension blocks the commit", True, "skipped: git not available")
+        check("hook dispatcher: valid extension passes", True, "skipped: git not available")
+        check("hook dispatcher: empty tools/checks is a no-op", True, "skipped: git not available")
+        check("hook dispatcher: core staged check runs before extensions", True, "skipped: git not available")
+    else:
+        ext = base / "extensions"
+        ext.mkdir(parents=True)
+        subprocess.run(("git", "init", "-q", "-b", "main"), cwd=str(ext), capture_output=True, timeout=120)
+        run(str(INSTALL), str(ext), "--name", "extensions")
+        (ext / "VERSION").write_text("0.1.0\n", encoding="utf-8")
+
+        def git_ext(*arguments):
+            return subprocess.run(
+                ("git", "-c", "user.email=qman@example.invalid", "-c", "user.name=QMan") + arguments,
+                cwd=str(ext),
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+
+        git_ext("add", "-A")
+        initial = git_ext("commit", "-q", "-m", "initial")
+        check(
+            "hook dispatcher: absent tools/checks is a no-op",
+            initial.returncode == 0 and not (ext / "tools" / "checks").exists(),
+            (initial.stderr or "").strip()[-200:],
+        )
+        checks_dir = ext / "tools" / "checks"
+        checks_dir.mkdir(parents=True)
+        (checks_dir / "10_a.py").write_text(
+            "import sys\n"
+            "if '--staged' not in sys.argv:\n"
+            "    print('missing --staged', file=sys.stderr)\n"
+            "    sys.exit(3)\n"
+            "print('EXT-A-STDERR', file=sys.stderr)\n"
+            "sys.exit(1)\n",
+            encoding="utf-8",
+        )
+        (checks_dir / "20_b.py").write_text(
+            "import sys\nprint('EXT-B-STDERR', file=sys.stderr)\nsys.exit(1)\n",
+            encoding="utf-8",
+        )
+        git_ext("add", "tools/checks")
+        blocked = git_ext("commit", "-q", "-m", "failing extension")
+        err = (blocked.stderr or "") + (blocked.stdout or "")
+        check(
+            "hook dispatcher: failing extension blocks the commit",
+            blocked.returncode != 0
+            and "10_a.py" in err
+            and "EXT-A-STDERR" in err
+            and "EXT-B-STDERR" not in err
+            and "commit blocked" in err,
+            err.strip()[-240:],
+        )
+        git_ext("reset", "-q")
+        for stale in (checks_dir / "10_a.py", checks_dir / "20_b.py"):
+            if stale.exists():
+                stale.unlink()
+        (checks_dir / "50_valid.py").write_text(
+            "import sys\n"
+            "if '--staged' not in sys.argv:\n"
+            "    print('missing --staged', file=sys.stderr)\n"
+            "    sys.exit(2)\n"
+            "sys.exit(0)\n",
+            encoding="utf-8",
+        )
+        git_ext("add", "tools/checks/50_valid.py")
+        valid = git_ext("commit", "-q", "-m", "valid extension")
+        check(
+            "hook dispatcher: valid extension passes",
+            valid.returncode == 0,
+            (valid.stderr or "").strip()[-200:],
+        )
+        git_ext("rm", "-q", "tools/checks/50_valid.py")
+        empty = git_ext("commit", "-q", "-m", "empty checks dir")
+        check(
+            "hook dispatcher: empty tools/checks is a no-op",
+            empty.returncode == 0
+            and (
+                not checks_dir.exists()
+                or (checks_dir.is_dir() and not any(checks_dir.iterdir()))
+            ),
+            (empty.stderr or "").strip()[-200:],
+        )
+        checks_dir.mkdir(parents=True, exist_ok=True)
+        (checks_dir / "10_a.py").write_text(
+            "import sys\nprint('EXT-A-STDERR', file=sys.stderr)\nsys.exit(1)\n",
+            encoding="utf-8",
+        )
+        (ext / "VERSION").write_text("9.9.9\n", encoding="utf-8")
+        git_ext("add", "tools/checks/10_a.py", "VERSION")
+        core_first = git_ext("commit", "-q", "-m", "core before extensions")
+        core_err = (core_first.stderr or "") + (core_first.stdout or "")
+        check(
+            "hook dispatcher: core staged check runs before extensions",
+            core_first.returncode != 0
+            and "staged memory" in core_err
+            and "EXT-A-STDERR" not in core_err,
+            core_err.strip()[-240:],
+        )
+
     width = max(len(name) for name, _, _ in results) + 2
     failed = 0
     for name, ok, detail in results:

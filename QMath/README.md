@@ -18,6 +18,10 @@ python QMath/Qdinger/install.py <folder> --name <project> [--with-state]    # in
 python QMath/Qdinger/selftest.py                                            # Qdinger self-test
 ```
 
+Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
+check first and then each extension in sorted name order; an absent directory is a no-op. See
+`Qdinger/QDINGER.md` for the extension contract.
+
 Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
 `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
 use another framework; the project repository contains no agent definitions.

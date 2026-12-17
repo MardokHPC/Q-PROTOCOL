@@ -768,6 +768,99 @@ def main():
         hook_mode_stage,
     )
 
+    # ------------------------------------------------------------------ 13b hook dispatcher extensions
+    p_ext = base / "extensions"
+    p_ext.mkdir()
+    git("init", "-q", cwd=p_ext)
+    install(p_ext, "--name", "extensions")
+    write_file(
+        p_ext / "CLAIMS.md",
+        CLAIMS_HEADER + claim_row("C-01", "open", "—", "baseline claim"),
+    )
+    git("add", "-A", cwd=p_ext)
+    initial_ext = git("commit", "-q", "-m", "initial", cwd=p_ext)
+    check(
+        "hook dispatcher: absent tools/checks is a no-op",
+        initial_ext.returncode == 0 and not (p_ext / "tools" / "checks").exists(),
+        (initial_ext.stdout + initial_ext.stderr).strip()[-200:],
+    )
+    checks_dir = p_ext / "tools" / "checks"
+    checks_dir.mkdir(parents=True)
+    write_file(
+        checks_dir / "10_a.py",
+        "import sys\n"
+        "if '--staged' not in sys.argv:\n"
+        "    print('missing --staged', file=sys.stderr)\n"
+        "    sys.exit(3)\n"
+        "print('EXT-A-STDERR', file=sys.stderr)\n"
+        "sys.exit(1)\n",
+    )
+    write_file(
+        checks_dir / "20_b.py",
+        "import sys\nprint('EXT-B-STDERR', file=sys.stderr)\nsys.exit(1)\n",
+    )
+    git("add", "tools/checks", cwd=p_ext)
+    blocked_ext = git("commit", "-q", "-m", "failing extension", cwd=p_ext)
+    err_ext = blocked_ext.stdout + blocked_ext.stderr
+    check(
+        "hook dispatcher: failing extension blocks the commit",
+        blocked_ext.returncode != 0
+        and "10_a.py" in err_ext
+        and "EXT-A-STDERR" in err_ext
+        and "EXT-B-STDERR" not in err_ext
+        and "commit blocked" in err_ext,
+        err_ext.strip()[-240:],
+    )
+    git("reset", "-q", cwd=p_ext)
+    for stale in (checks_dir / "10_a.py", checks_dir / "20_b.py"):
+        if stale.exists():
+            stale.unlink()
+    write_file(
+        checks_dir / "50_valid.py",
+        "import sys\n"
+        "if '--staged' not in sys.argv:\n"
+        "    print('missing --staged', file=sys.stderr)\n"
+        "    sys.exit(2)\n"
+        "sys.exit(0)\n",
+    )
+    git("add", "tools/checks/50_valid.py", cwd=p_ext)
+    valid_ext = git("commit", "-q", "-m", "valid extension", cwd=p_ext)
+    check(
+        "hook dispatcher: valid extension passes",
+        valid_ext.returncode == 0,
+        (valid_ext.stdout + valid_ext.stderr).strip()[-200:],
+    )
+    git("rm", "-q", "tools/checks/50_valid.py", cwd=p_ext)
+    empty_ext = git("commit", "-q", "-m", "empty checks dir", cwd=p_ext)
+    check(
+        "hook dispatcher: empty tools/checks is a no-op",
+        empty_ext.returncode == 0
+        and (
+            not checks_dir.exists()
+            or (checks_dir.is_dir() and not any(checks_dir.iterdir()))
+        ),
+        (empty_ext.stdout + empty_ext.stderr).strip()[-200:],
+    )
+    checks_dir.mkdir(parents=True, exist_ok=True)
+    write_file(
+        checks_dir / "10_a.py",
+        "import sys\nprint('EXT-A-STDERR', file=sys.stderr)\nsys.exit(1)\n",
+    )
+    write_file(
+        p_ext / "CLAIMS.md",
+        CLAIMS_HEADER + claim_row("C-01", "bad-status", "—", "baseline claim"),
+    )
+    git("add", "tools/checks/10_a.py", "CLAIMS.md", cwd=p_ext)
+    core_first_ext = git("commit", "-q", "-m", "core before extensions", cwd=p_ext)
+    core_err_ext = core_first_ext.stdout + core_first_ext.stderr
+    check(
+        "hook dispatcher: core staged check runs before extensions",
+        core_first_ext.returncode != 0
+        and "FAIL" in core_err_ext
+        and "EXT-A-STDERR" not in core_err_ext,
+        core_err_ext.strip()[-240:],
+    )
+
     # ------------------------------------------------------------------ 14 registry drift (non-git)
     write_file(p1 / "proofs" / "note.md", "one\ntwo\n")
     open_row = claim_row("C-01", "open", "—", "test conjecture")

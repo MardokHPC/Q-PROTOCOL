@@ -87,8 +87,9 @@ python QMath/Qdinger/install.py <folder> --name <project> [--with-state]
   `.gitattributes` additively for the LF hook rule, skips a foreign target and never touches
   registries, `HANDOFF.md` or `AGENTS.md`; use it to update the checker and hook, not `--force`.
 
-The hook runs `python tools/check_memory.py --staged` from the repo root on the git index; the
-staged mode refuses to run from a subfolder of a parent repository.
+The hook runs `python tools/check_memory.py --staged` from the repo root on the git index, then
+every extension check in `tools/checks/*.py` on the same index; the staged mode refuses to run from
+a subfolder of a parent repository.
 
 ## The three ways to use it
 
@@ -97,6 +98,26 @@ staged mode refuses to run from a subfolder of a parent repository.
 | **Qdinger alone** | `AGENTS.md` holds routing, protocol and invariants. It is the default: nothing else is needed |
 | **Qdinger + initial contract (OpenAimer)** | `MATHhandoff.md` is gold and lives outside git: direction, decisions, standards. `AGENTS.md` points to it and does not copy it; registries hold statuses, numbers and negatives. The contract is never declared in `PROJECT.json` |
 | **already-started project** | `--dry-run` shows the gaps; installation writes only those. An existing live state is kept with `--live-state` or read from `PROJECT.json` |
+
+## Extensions (`tools/checks/`)
+
+Qdinger is the single memory core of a repository; specialist protocols are extensions, never a
+second core. The pre-commit hook is the only entry point: it first runs `python
+tools/check_memory.py --staged` on the git index, then, if `tools/checks/` exists, every
+`tools/checks/*.py` in sorted name order with `--staged`, from the repository root and with the same
+Python 3 interpreter. Any non-zero exit from the core or from an extension blocks the commit and
+names the failing script; an absent or empty `tools/checks/` directory is a no-op. The core check
+stays first and unchanged.
+
+An extension:
+
+- owns only its own namespaced files and never `AGENTS.md`, `HANDOFF.md`, `PROJECT.json`,
+  `CLAIMS.md`, `NEGATIVES.md`, `PROBES.md`, `STATE.md` or `tools/check_memory.py`;
+- puts its check at `tools/checks/<name>.py` with exit `0` pass, `1` violated rule or threshold, `2`
+  verdict that cannot be supported; configuration errors are non-zero and never warnings;
+- never writes the core's state files or registries from the hook;
+- runs in the hook without network, credentials or hardware, using Python 3.8+ standard library and
+  git only.
 
 ## Maintenance
 

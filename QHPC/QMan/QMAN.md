@@ -69,8 +69,9 @@ python QHPC/QMan/install.py <folder> --name <project>
   parent alone; if it is not a repo, it prints the command to run when it becomes one. After a clone,
   rerun `git config core.hooksPath tools/hooks` (config does not travel with the clone; the executable
   bit does).
-- The hook runs `python tools/check_memory.py --staged` from the repo root on the git index; if no
-  working Python 3 is found (`python3`, `python`, `py -3`) it blocks the commit.
+- The hook runs `python tools/check_memory.py --staged` from the repo root on the git index, then
+  every extension check in `tools/checks/*.py` on the same index; if no working Python 3 is found
+  (`python3`, `python`, `py -3`) it blocks the commit.
 
 ## The three ways to use it
 
@@ -79,6 +80,25 @@ python QHPC/QMan/install.py <folder> --name <project>
 | **QMan alone** | `AGENTS.md` also holds the invariants. It is the default: nothing else is needed |
 | **QMan + an initial contract** | the contract is gold and lives outside git: `AGENTS.md` points to it in one line and does not copy it. The only possible overlap is the invariants: whoever owns them writes them. The decision belongs to the project, not the protocol |
 | **already-started project** | `--dry-run` shows the gaps; the installation writes only those. If the state already lives in another file, `--live-state` points there and nobody renames anything |
+
+## Extensions (`tools/checks/`)
+
+QMan is the single memory core of a repository; specialist protocols are extensions, never a second
+core. The pre-commit hook is the only entry point: it first runs `python tools/check_memory.py
+--staged` on the git index, then, if `tools/checks/` exists, every `tools/checks/*.py` in sorted name
+order with `--staged`, from the repository root and with the same Python 3 interpreter. Any non-zero
+exit from the core or from an extension blocks the commit and names the failing script; an absent or
+empty `tools/checks/` directory is a no-op. The core check stays first and unchanged.
+
+An extension:
+
+- owns only its own namespaced files and never `AGENTS.md`, `HANDOFF.md`, `PROJECT.json` or
+  `tools/check_memory.py`;
+- puts its check at `tools/checks/<name>.py` with exit `0` pass, `1` violated rule or threshold, `2`
+  verdict that cannot be supported; configuration errors are non-zero and never warnings;
+- never writes the core's state files from the hook;
+- runs in the hook without network, credentials or hardware, using Python 3.8+ standard library and
+  git only.
 
 ## Maintenance
 

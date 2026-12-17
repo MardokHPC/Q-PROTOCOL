@@ -212,6 +212,7 @@ HISTORY_TEMPLATE = """# History — {{PROJECT}} — {{MONTH}}
 PRE_COMMIT_TEMPLATE = """#!/bin/sh
 # Qdinger-1
 # pre-commit: the memory declared in PROJECT.json must match the staged index.
+# Then every extension in tools/checks/*.py runs on the same staged index, sorted by name.
 # Skip with:  git commit --no-verify
 # Enable with: git config core.hooksPath tools/hooks
 
@@ -245,13 +246,16 @@ if [ -z "$PY" ]; then
     exit 1
 fi
 
-if [ "$PY" = "py -3" ]; then
-    py -3 tools/check_memory.py --staged
-    STATUS=$?
-else
-    "$PY" tools/check_memory.py --staged
-    STATUS=$?
-fi
+run_python() {
+    if [ "$PY" = "py -3" ]; then
+        py -3 "$@"
+    else
+        "$PY" "$@"
+    fi
+}
+
+run_python tools/check_memory.py --staged
+STATUS=$?
 
 if [ "$STATUS" -ne 0 ]; then
     echo "" >&2
@@ -259,6 +263,21 @@ if [ "$STATUS" -ne 0 ]; then
     echo "Fix the registries or PROJECT.json and stage the fix. If you know what you are doing:" >&2
     echo "  git commit --no-verify" >&2
     exit 1
+fi
+
+if [ -d tools/checks ]; then
+    for script in tools/checks/*.py; do
+        [ -f "$script" ] || continue
+        run_python "$script" --staged
+        STATUS=$?
+        if [ "$STATUS" -ne 0 ]; then
+            echo "" >&2
+            echo "commit blocked: extension check failed: $script (exit $STATUS)." >&2
+            echo "Fix the staged files or the check. If you know what you are doing:" >&2
+            echo "  git commit --no-verify" >&2
+            exit 1
+        fi
+    done
 fi
 """
 

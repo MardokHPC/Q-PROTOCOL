@@ -26,6 +26,9 @@ repository root.
 - Subagents are installed in the user scope of the framework, never inside a project repository:
   for OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own
   agents and may use another framework; the project repository contains no agent definitions.
+- Specialist protocols are extensions: one memory core per repository, extra checks under
+  `tools/checks/*.py` run by the core pre-commit hook after the staged memory check, in sorted name
+  order; an absent directory is a no-op.
 - Local documents never ship; tracked documents are in English.
 
 Requirements: Python 3.8+ and git.
