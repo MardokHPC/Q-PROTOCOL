@@ -29,6 +29,11 @@ target, a double source of truth).
 If it is the first handoff of a new project, this is also where the assumptions made in its place and
 the things you do not know about the domain go.
 
+**Adversarial review.** Reviewer: `<slug or name>`; date: `<YYYY-MM-DD>`; verdict:
+`<(1) which existing tool makes the pitch false, (2) which technical statement is wrong or
+unverified, (3) which section is decorative and could disappear>`. If no reviewer subagent was
+available or installed, write `adversarial review not performed`.
+
 ## §1 — Context
 
 Reference repos with absolute paths (structure and tone, not code), development machine with runtime,
@@ -108,6 +113,26 @@ on numbers, `AGENTS.md` on routing.
 framework, never inside the project: in OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever
 clones the repository installs their own agents and may use another framework; the repository
 contains no agent definitions.
+
+### §8.1 — Project subagents
+
+> **Note.** Before writing this contract, look at the subagents available in the user scope of the
+> framework (OpenCode: `~/.config/opencode/agents/*.md`; another framework: its user-scope agents
+> folder). Read their `name` and `description`; do not copy or install anything into the
+> repository. Propose 2-5 subagents suited to this project. If fewer are available, list those and
+> say why; if none is available, state it in §0. The table is a proposal: the contract proposes,
+> the user installs. No agent file lives in the repository, and the table is not closed: if a
+> subagent is needed later, a row is added.
+
+| slug (invocable) | role | why this project | where it is installed (user scope: OpenCode `~/.config/opencode/agents/<slug>.md`) |
+|---|---|---|---|
+| `<slug>` | `<role>` | `<reason>` | `~/.config/opencode/agents/<slug>.md` |
+
+**Invocable:** `<slug>`, `<slug>`.
+
+At least one proposed subagent can perform the adversarial review (`reviewer`, `Reality Checker` or
+an available equivalent). A public catalog (for example Agency Agents or another) may be cited only
+as an optional example, never as a dependency and never with an app, corpus index or local path.
 
 ## §9 — Risks and mitigations
 

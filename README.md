@@ -63,6 +63,11 @@ data.
 - Subagents are installed in the user scope of the framework, never inside a project repository:
   for OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own
   agents and may use another framework; the project repository contains no agent definitions.
+- The contract author (`MrNavigator`, `MrContract`, `OpenAimer`) inspects the subagents available in
+  user scope and lists the 2-5 chosen for the project in `§8.1` (or fewer with the reason; none is
+  stated in `§0`); the adversarial review calls a real reviewer subagent named in the contract, or
+  `§0` records `adversarial review not performed`. A public catalog is only an optional example,
+  never a dependency.
 - Specialist protocols are extensions: one memory core per repository, extra checks under
   `tools/checks/*.py` run by the core pre-commit hook after the staged memory check, in sorted name
   order; an absent directory is a no-op.

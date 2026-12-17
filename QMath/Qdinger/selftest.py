@@ -1925,10 +1925,17 @@ def main():
         and "## §14 — Amendments" in template_text
         and "`history/` is tracked" in template_text
         and "After a clone, rerun `git config core.hooksPath tools/hooks`" in template_text
+        and "### §8.1 — Project subagents" in template_text
+        and "adversarial review not performed" in template_text
+        and "**Invocable:**" in template_text
         and "After M0, verified by the session" in checklist_text
+        and "§8.1 lists the project subagents" in checklist_text
+        and "adversarial review not performed" in checklist_text
         and "If `MATHhandoff.md` already exists" in agent_text
         and "If the file already exists" not in agent_text
         and "adversarial review not performed" in agent_text
+        and "Phase 5 — Project subagents" in agent_text
+        and "### §8.1 — Project subagents" in agent_text
     )
     q_doc_ok = (
         "no fields beyond the four" in document

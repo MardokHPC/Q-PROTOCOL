@@ -37,9 +37,10 @@ if it were not corrected>`.
 
 **What is not known, stated.** `<...>`
 
-**Written adversarial review.** `<(1) which work makes the thesis false? (2) which statement is
-wrong or unverified? (3) which section is decorative, or which probe has no kill?>`. If no reviewer
-ran it, write `adversarial review not performed`.
+**Written adversarial review.** Reviewer: `<slug or name>`; date: `<YYYY-MM-DD>`; answers:
+`<(1) which work makes the thesis false? (2) which statement is wrong or unverified? (3) which
+section is decorative, or which probe has no kill?>`. If no reviewer subagent was available or
+installed, write `adversarial review not performed`.
 
 ## §1 — Context and exact question
 
@@ -188,7 +189,7 @@ Register each `P-xx` row in `PROBES.md` before running; closure follows `PROBES.
 - Language of this document: `<English (default) or the language fixed by the project>`.
 - Language of repo files and commands: `<...>`.
 - Local documents, never tracked: `MATHhandoff.md` and the project's `live_state` path (`HANDOFF.md` by default); `history/` is tracked.
-- Agent definitions live in the user scope of the framework, never inside the repository: in OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones the repository installs their own agents and may use another framework; the repository contains no agent definitions.
+- Agent definitions live in the user scope of the framework, never inside the repository: in OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones the repository installs their own agents and may use another framework; the repository contains no agent definitions. The subagents proposed for this project are listed in §8.1.
 - Other convention: `<...>`.
 
 **Who wins on contradiction.** `MATHhandoff.md` (and its most recent §14) on decisions and scope;
@@ -197,6 +198,26 @@ routing and session; `PROJECT.json` + `tools/check_memory.py` on machine facts. 
 file, never the owner.
 
 **Responsibilities.** `<who changes a status in CLAIMS.md, who closes a probe in PROBES.md, who adds a row in NEGATIVES.md>`.
+
+### §8.1 — Project subagents
+
+> **Note.** Before writing this contract, look at the subagents available in the user scope of the
+> framework (OpenCode: `~/.config/opencode/agents/*.md`; another framework: its user-scope agents
+> folder). Read their `name` and `description`; do not copy or install anything into the
+> repository. Propose 2-5 subagents suited to this project. If fewer are available, list those and
+> say why; if none is available, state it in §0. The table is a proposal: the contract proposes,
+> the user installs. No agent file lives in the repository, and the table is not closed: if a
+> subagent is needed later, a row is added.
+
+| slug (invocable) | role | why this project | where it is installed (user scope: OpenCode `~/.config/opencode/agents/<slug>.md`) |
+|---|---|---|---|
+| `<slug>` | `<role>` | `<reason>` | `~/.config/opencode/agents/<slug>.md` |
+
+**Invocable:** `<slug>`, `<slug>`.
+
+At least one proposed subagent can perform the adversarial review (`reviewer`, `Reality Checker` or
+an available equivalent). A public catalog (for example Agency Agents or another) may be cited only
+as an optional example, never as a dependency and never with an app, corpus index or local path.
 
 ## §9 — Risks and mitigations
 

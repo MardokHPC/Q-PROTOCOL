@@ -20,9 +20,10 @@ Pass every point. If one fails, fix the document — not the checklist.
 14. **No "solves" or "proves" without `proved` in `CLAIMS.md`** (or the claim to create at M0).
 15. **§13 is a frozen snapshot** (not updated after signing); **§14 has the exact heading `## §14 — Amendments`**, and every item has date, superseded section, artifact and "what does not change".
 16. **Language follows §8**; zero superlatives (guideline, not an automatic requirement).
-17. **If `reviewer` did not perform the review**, §0 says `adversarial review not performed`; never pass self-answers off as a review.
-18. **Agent definitions stay out of the repository**: the contract says that subagents live in the user scope of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`), never in the project, that whoever clones the repository installs their own agents and may use another framework, and that the repository contains no agent definitions.
+17. **The adversarial review names a real reviewer**: §0 reports the reviewer slug/name, the date and the three answers, or exactly `adversarial review not performed` when no reviewer subagent is available or installed; self-answers never count or pass as a review.
+18. **§8.1 lists the project subagents**: a table of 2-5 subagents chosen from the framework's user scope (or fewer with the reason; if none, §0 says so), with invocable slug, role, why this project and where it is installed in user scope; at least one can perform the adversarial review; no agent file is in the repository; a public catalog appears only as an optional example, never as a dependency (no app, corpus index or local path).
+19. **Agent definitions stay out of the repository**: the contract says that subagents live in the user scope of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`), never in the project, that whoever clones the repository installs their own agents and may use another framework, and that the repository contains no agent definitions.
 
 ## After M0, verified by the session
 
-19. **M0 state is green**: `PROJECT.json` valid; `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is `100755`; `python tools/check_memory.py` exits 0; `MATHhandoff.md` is ignored (`git check-ignore MATHhandoff.md`); registries coherent; every status lives in `CLAIMS.md` and every number in `STATE.md`.
+20. **M0 state is green**: `PROJECT.json` valid; `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is `100755`; `python tools/check_memory.py` exits 0; `MATHhandoff.md` is ignored (`git check-ignore MATHhandoff.md`); registries coherent; every status lives in `CLAIMS.md` and every number in `STATE.md`.

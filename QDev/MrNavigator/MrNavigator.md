@@ -82,14 +82,27 @@ first expert reviewer.
 answer is "nothing", it is not a decision, it is a detail: it goes out. The stack (language, runtime,
 storage, framework) is one of these decisions.
 
-**Phase 5 — Write the sections.** From `template.md`. In English. Typical length 400-600 lines: below
+**Phase 5 — Project subagents.** Before writing, look at the subagents available in the user scope of
+the framework (OpenCode: `~/.config/opencode/agents/*.md`; another framework: its user-scope agents
+folder). Read their `name` and `description`; do not install, do not copy, do not invent slugs. Choose
+2-5 suited to the project and write `### §8.1 — Project subagents` with the table (invocable slug,
+role, why this project, where installed in user scope) and the invocable line. If fewer are available,
+list those and say why; if none is available, say so in §0. At least one proposed subagent must be
+able to perform the adversarial review (`reviewer`, `Reality Checker` or an available equivalent). A
+public catalog (for example Agency Agents) may be cited only as an optional example, never as a
+dependency and never with an app, corpus index or local path.
+
+**Phase 6 — Write the sections.** From `template.md`. In English. Typical length 400-600 lines: below
 300 something is missing, above 900 it is prose.
 
-**Phase 6 — Self-check.** `checklist.md`, all points. If one fails, fix the document, not the checklist.
+**Phase 7 — Self-check.** `checklist.md`, all points. If one fails, fix the document, not the checklist.
 
-**Phase 7 — Adversarial review.** Pass the document to a reviewer subagent with one question only:
-*"what would an expert of this domain use to dismantle this document in ten seconds?"*. Iterate once,
-then close. If no reviewer is available, ask yourself that question in §0 and answer in writing.
+**Phase 8 — Adversarial review.** Call a real reviewer subagent named in §8.1 (`reviewer`,
+`Reality Checker` or an available equivalent; do not invent a slug) with one question only:
+*"what would an expert of this domain use to dismantle this document in ten seconds?"*. Record in §0
+the reviewer slug/name, the date and the verdict/answer. Iterate once, then close. If no reviewer
+subagent is available or installed, write exactly `adversarial review not performed` in §0: self-review
+is not a review and is never presented as one, and the fallback is never silent.
 
 ---
 
@@ -100,7 +113,8 @@ then close. If no reviewer is available, ask yourself that question in §0 and a
 - **Do not write agent definitions into the project repository.** Subagents live in the user scope
   of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`); whoever clones the repository
   installs their own agents and may use another framework. The repository contains no agent
-  definitions.
+  definitions. §8.1 lists only the subagents actually available in user scope and chosen for this
+  project; no catalog is a dependency.
 - If the file already exists, **you update it**: fix the sections that no longer describe the project
   and add the corresponding line in §0. It is not rewritten from scratch and not left to go stale.
 - **§8 contains values, not pointers.** Every convention has the value (the command, the versions, the

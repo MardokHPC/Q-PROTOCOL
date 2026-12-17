@@ -33,4 +33,7 @@ Qdinger-1 core.
 
 Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
 `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
-use another framework; the project repository contains no agent definitions.
+use another framework; the project repository contains no agent definitions. OpenAimer inspects the
+subagents available in user scope and lists the 2-5 chosen for the project in `§8.1` of the
+contract (or fewer with the reason; none is stated in `§0`), and the adversarial review calls a real
+reviewer subagent named in the contract, or `§0` records `adversarial review not performed`.

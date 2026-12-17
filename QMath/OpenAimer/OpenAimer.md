@@ -80,16 +80,28 @@ changes the shape of the project, and full M0 (install Qdinger; git init, local 
 `core.hooksPath tools/hooks`, `git update-index --chmod=+x tools/hooks/pre-commit`, first commit,
 `check_memory.py` exit 0) in §7.
 
-**Phase 5 — Write the sections.** From `template.md`, in English. Fill every placeholder; blockquote
+**Phase 5 — Project subagents.** Before writing, look at the subagents available in the user scope of
+the framework (OpenCode: `~/.config/opencode/agents/*.md`; another framework: its user-scope agents
+folder). Read their `name` and `description`; do not install, do not copy, do not invent slugs. Choose
+2-5 suited to the project and write `### §8.1 — Project subagents` with the table (invocable slug,
+role, why this project, where installed in user scope) and the invocable line. If fewer are available,
+list those and say why; if none is available, say so in §0. At least one proposed subagent must be
+able to perform the adversarial review (`reviewer`, `Reality Checker` or an available equivalent). A
+public catalog (for example Agency Agents) may be cited only as an optional example, never as a
+dependency and never with an app, corpus index or local path.
+
+**Phase 6 — Write the sections.** From `template.md`, in English. Fill every placeholder; blockquote
 notes do not remain.
 
-**Phase 6 — Adversarial review.** Call a reviewer subagent with three questions: (1) which theorem
-or paper makes the question already solved? (2) which statement is wrong or unverified? (3) which
-section is decorative, or which probe has no kill? Record the three answers (or
-`adversarial review not performed` if no reviewer is available) in §0; never pass self-answers off as
-a review. Apply the findings once.
+**Phase 7 — Adversarial review.** Call a real reviewer subagent named in §8.1 (`reviewer`,
+`Reality Checker` or an available equivalent; do not invent a slug) with three questions: (1) which
+theorem or paper makes the question already solved? (2) which statement is wrong or unverified?
+(3) which section is decorative, or which probe has no kill? Record in §0 the reviewer slug/name, the
+date and the three answers; if no reviewer subagent is available or installed, write exactly
+`adversarial review not performed`. Self-review is not a review and is never presented as one, and the
+fallback is never silent. Apply the findings once.
 
-**Phase 7 — Final self-check.** `checklist.md`, all points. If one fails, fix the document, not the
+**Phase 8 — Final self-check.** `checklist.md`, all points. If one fails, fix the document, not the
 checklist.
 
 ---
@@ -102,7 +114,8 @@ checklist.
 - **Do not write agent definitions into the project repository.** Subagents live in the user scope
   of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`); whoever clones the repository
   installs their own agents and may use another framework. The repository contains no agent
-  definitions.
+  definitions. §8.1 lists only the subagents actually available in user scope and chosen for this
+  project; no catalog is a dependency.
 - If `MATHhandoff.md` already exists: **do not rewrite it**. Append at the bottom, dated, in
   `## §14 — Amendments`, citing the superseded section and the artifact that motivates the change;
   each item also states what does not change.
@@ -114,7 +127,7 @@ checklist.
   `CLAIMS.md` (a claim to be created at M0).
 - No publication, spending or registration without the project owner's explicit consent.
 - No superlatives; no software sections: no product, API, hours, milestones, CI, DoD, portfolio,
-  incumbents, §8.1.
+  incumbents. §8.1 lists the project subagents, not software conventions.
 - If the domain is not known well enough: **state it in §0**. A stated gap costs a question; a hidden
   gap costs a week of wrong work.
 - §8 contains real project conventions; never copied from `QDINGER.md`. `history/` is tracked.

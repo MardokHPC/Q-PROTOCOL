@@ -53,10 +53,19 @@ Pass every point. If one fails, fix the document — not the checklist.
     user scope of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`), never in the
     project, that whoever clones the repository installs their own agents and may use another
     framework, and that the repository contains no agent definitions.
+21. **§8.1 lists the project subagents**: a table of 2-5 subagents chosen from the framework's user
+    scope (or fewer with the reason; if none, §0 says so), with invocable slug, role, why this
+    project and where it is installed in user scope; at least one can perform the adversarial
+    review; no agent file is in the repository; a public catalog appears only as an optional
+    example, never as a dependency (no app, corpus index or local path).
+22. **The adversarial review names a real reviewer**: §0 reports the reviewer slug/name, the date
+    and the verdict/answers, or exactly `adversarial review not performed` when no reviewer
+    subagent is available or installed; self-answers never count or pass as a review.
 
-## The adversarial question (phase 7)
+## The adversarial question (phase 8)
 
-Pass the document to a reviewer subagent with exactly this request:
+Pass the document to a real reviewer subagent named in §8.1 (`reviewer`, `Reality Checker` or an
+available equivalent) with exactly this request:
 
 > "You are an expert in the domain of this project. Read the document and tell me in ten seconds:
 > (1) which existing tool makes the pitch false, (2) which technical statement is wrong or
@@ -72,4 +81,6 @@ Then:
 
 Iterate **once**. A second round is needed only if the first moved a decision in §3.
 
-If no reviewer is available, ask yourself the three questions in writing in §0 and answer them.
+If no reviewer subagent is available or installed, write exactly `adversarial review not performed`
+in §0. Do not answer the questions yourself and present them as a review: self-answers are not a
+review, and the fallback is declared, never silent.
