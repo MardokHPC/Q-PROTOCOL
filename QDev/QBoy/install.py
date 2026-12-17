@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QMan - install the memory protocol in a folder.
+"""QBoy - install the memory protocol in a folder.
 
 Additive: overwrites nothing that exists, renames nothing, touches no project
 document. Writes only the gaps. If the folder declares another protocol in
@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SKELETON = HERE / "skeleton"
 PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
-PROTOCOL = "QMan-1"
+PROTOCOL = "QBoy-1"
 REQUIRED = [
     "AGENTS.md",
     "HANDOFF.md",
@@ -41,7 +41,7 @@ OPTIONAL = ["STATE.md"]
 
 # If the name is already taken by a project file, the alternative is written and
 # declared in PROJECT.json. Nothing is overwritten and nothing is renamed.
-ALTERNATIVES = {"AGENTS.md": "QMAN.md"}
+ALTERNATIVES = {"AGENTS.md": "QBOY.md"}
 
 # Names the live state cannot take: protocol files and a path under tools/ or history/.
 RESERVED_NAMES = {
@@ -50,8 +50,8 @@ RESERVED_NAMES = {
     "state.md",
     ".gitignore",
     ".gitattributes",
-    "qman.md",
-    "masterhandoff.md",
+    "qboy.md",
+    "devhandoff.md",
     "version",
 }
 RESERVED_DIRS = {"tools", "history"}
@@ -59,7 +59,7 @@ RESERVED_DIRS = {"tools", "history"}
 GITATTRIBUTES_RULE = "tools/hooks/* text eol=lf"
 
 BASE_TEXT = "<to fill in: what the project does and for whom, in three lines.>"
-END_MARKER = "# --- end QMan ---"
+END_MARKER = "# --- end QBoy ---"
 
 
 class ContainmentError(Exception):
@@ -259,9 +259,9 @@ def gitignore_would_write(destination, live_state):
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return True
-    if "QMan: local documents do not ship" not in text:
+    if "QBoy: local documents do not ship" not in text:
         return True
-    if live_state and live_state not in ("MASTERHANDOFF.md", "HANDOFF.md"):
+    if live_state and live_state not in ("DEVhandoff.md", "HANDOFF.md"):
         lines = text.splitlines()
         if live_state not in lines and END_MARKER in lines:
             return True
@@ -270,13 +270,13 @@ def gitignore_would_write(destination, live_state):
 
 def gitignore_block(live_state):
     lines = [
-        "# --- QMan: local documents do not ship ---",
-        "MASTERHANDOFF.md",
+        "# --- QBoy: local documents do not ship ---",
+        "DEVhandoff.md",
         "HANDOFF.md",
         "*_REVIEW.md",
         "PLAN_*.md",
     ]
-    if live_state and live_state not in ("MASTERHANDOFF.md", "HANDOFF.md") and live_state not in lines:
+    if live_state and live_state not in ("DEVhandoff.md", "HANDOFF.md") and live_state not in lines:
         lines.append(live_state)
     lines.append(END_MARKER)
     return "\n".join(lines) + "\n"
@@ -284,7 +284,7 @@ def gitignore_block(live_state):
 
 def gitignore_template(live_state):
     text = (SKELETON / ".gitignore").read_text(encoding="utf-8")
-    if not live_state or live_state in ("MASTERHANDOFF.md", "HANDOFF.md"):
+    if not live_state or live_state in ("DEVhandoff.md", "HANDOFF.md"):
         return text
     lines = text.splitlines()
     if live_state not in lines and END_MARKER in lines:
@@ -304,8 +304,8 @@ def handle_gitignore(destination, live_state, dry_run):
                 writer.write(gitignore_template(live_state))
         return "created: .gitignore"
     text = path.read_text(encoding="utf-8", errors="replace")
-    if "QMan: local documents do not ship" in text:
-        if live_state and live_state not in ("MASTERHANDOFF.md", "HANDOFF.md"):
+    if "QBoy: local documents do not ship" in text:
+        if live_state and live_state not in ("DEVhandoff.md", "HANDOFF.md"):
             lines = text.splitlines()
             if live_state not in lines and END_MARKER in lines:
                 lines.insert(lines.index(END_MARKER), live_state)
@@ -314,7 +314,7 @@ def handle_gitignore(destination, live_state, dry_run):
                     with target.open("w", encoding="utf-8", newline="\n") as writer:
                         writer.write("\n".join(lines) + "\n")
                 return "updated: .gitignore (live state added)"
-        return "skipped: .gitignore (QMan block already present)"
+        return "skipped: .gitignore (QBoy block already present)"
     if not dry_run:
         target = safe_target(destination, ".gitignore", check_hardlink=True)
         with target.open("a", encoding="utf-8", newline="\n") as writer:
@@ -335,8 +335,8 @@ def project_validation_error(data, destination):
     _rel, error = validate_relative(data["live_state"], "live_state", destination, reserved=True)
     if error:
         return error
-    if data["agents"].strip() not in ("AGENTS.md", "QMAN.md"):
-        return "agents must be AGENTS.md or QMAN.md"
+    if data["agents"].strip() not in ("AGENTS.md", "QBOY.md"):
+        return "agents must be AGENTS.md or QBOY.md"
     return None
 
 
@@ -361,7 +361,7 @@ def update_tools(destination, dry_run):
     safe_target(destination, "PROJECT.json", check_hardlink=True)
     project_path = destination / "PROJECT.json"
     if not project_path.is_file():
-        print("refused: PROJECT.json is missing; --update-tools needs a QMan-1 project.", file=sys.stderr)
+        print("refused: PROJECT.json is missing; --update-tools needs a QBoy-1 project.", file=sys.stderr)
         return 2
     try:
         data = json.loads(project_path.read_text(encoding="utf-8-sig"))
@@ -370,7 +370,7 @@ def update_tools(destination, dry_run):
         return 2
     error = project_validation_error(data, destination)
     if error:
-        print("refused: PROJECT.json is not valid QMan-1: %s." % error, file=sys.stderr)
+        print("refused: PROJECT.json is not valid QBoy-1: %s." % error, file=sys.stderr)
         return 2
 
     check_rel = "tools/check_memory.py"
@@ -397,7 +397,7 @@ def update_tools(destination, dry_run):
         update_index_hook(destination)
     attr_status = ensure_gitattributes(destination, dry_run)
 
-    print("QMan-1 update-tools -> %s" % destination)
+    print("QBoy-1 update-tools -> %s" % destination)
     print("  updated: tools/check_memory.py")
     print("  updated: tools/hooks/pre-commit")
     print("  %s" % attr_status)
@@ -407,7 +407,7 @@ def update_tools(destination, dry_run):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Install the QMan protocol in a folder.")
+    parser = argparse.ArgumentParser(description="Install the QBoy protocol in a folder.")
     parser.add_argument("destination", nargs="?", default=".", help="project folder")
     parser.add_argument("--name", help="project name (default: folder name)")
     parser.add_argument("--version", help="declared version (default: from VERSION or 0.1.0)")
@@ -504,7 +504,7 @@ def main():
 
     declared = {
         "schema": 1,
-        "protocol": "QMan-1",
+        "protocol": "QBoy-1",
         "project": name,
         "version": version,
         "version_file": "VERSION",
@@ -596,7 +596,7 @@ def main():
                 "> Project chronology: appended at the bottom, never rewritten. The current state\n"
                 "> lives in `%s`; the numbers live in `STATE.md`.\n\n"
                 "## %s - start\n\n"
-                "- QMan-1 installed: AGENTS.md, PROJECT.json, tools/check_memory.py.\n"
+                "- QBoy-1 installed: AGENTS.md, PROJECT.json, tools/check_memory.py.\n"
                 % (name, options.live_state, today),
                 encoding="utf-8",
             )
@@ -625,14 +625,14 @@ def main():
             elif current.strip():
                 hook_note = (
                     "warning: core.hooksPath already set to %r; left unchanged. "
-                    "To use the QMan hook: git config core.hooksPath tools/hooks" % current.strip()
+                    "To use the QBoy hook: git config core.hooksPath tools/hooks" % current.strip()
                 )
             else:
                 run("git", "-C", str(destination), "config", "core.hooksPath", "tools/hooks")
                 hook_note = "core.hooksPath set to tools/hooks"
             update_index_hook(destination)
 
-    print("QMan-1 -> %s" % destination)
+    print("QBoy-1 -> %s" % destination)
     print(
         "  project: %s   version: %s   branch: %s   live state: %s   contract: %s"
         % (name, version, branch, options.live_state, agent_name)

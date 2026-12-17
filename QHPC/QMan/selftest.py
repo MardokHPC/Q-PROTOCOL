@@ -74,14 +74,14 @@ def main():
     )
     check(
         "the contract is gold in the routing",
-        "MASTERHANDOFF.md" in agents_text and "gold" in agents_text,
+        "HPChandoff.md" in agents_text and "gold" in agents_text,
     )
     ignore = (project / ".gitignore").read_text(encoding="utf-8")
     check(
         "local documents do not ship",
         all(
             pattern in ignore
-            for pattern in ("MASTERHANDOFF.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md")
+            for pattern in ("HPChandoff.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md")
         ),
     )
 
@@ -107,7 +107,7 @@ def main():
         "second run is a no-op: no twin contract, no duplicate gitignore block",
         result.returncode == 0
         and not (project / "QMAN.md").exists()
-        and ignore_after.count("MASTERHANDOFF.md") == 1
+        and ignore_after.count("HPChandoff.md") == 1
         and ignore_after.count("QMan: local documents do not ship") == 1,
     )
 
@@ -252,7 +252,7 @@ def main():
         result.returncode == 0
         and "build/" in ignore
         and "*.log" in ignore
-        and "MASTERHANDOFF.md" in ignore,
+        and "HPChandoff.md" in ignore,
         result.stderr.strip(),
     )
 

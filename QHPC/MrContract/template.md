@@ -1,6 +1,6 @@
-# template.md — skeleton of `MASTERHANDOFF.md`
+# template.md — skeleton of `HPChandoff.md`
 
-Skeleton of `MASTERHANDOFF.md`. When a better one comes out, replace this file: do not append
+Skeleton of `HPChandoff.md`. When a better one comes out, replace this file: do not append
 sections.
 
 General rule: **every section must be able to make someone go wrong if it is missing.** If a section
@@ -11,7 +11,7 @@ Typical length: 400-600 lines. Under 300 something is missing; over 900 it is pr
 ---
 
 ```markdown
-# MASTERHANDOFF — `<project>`
+# HPChandoff — `<project>`
 
 > Project direction. Read it in full before touching anything. It contains: objective, decisions
 > already taken (do not reopen them without reason), architecture, semantics, milestones with hours,
@@ -89,7 +89,7 @@ written: it is the cost that avoids redoing everything at M5.
 | repo language | English (code, README, docs, commits, tracked documents) | `<repo>/README.md:1` |
 | contract language | English (never published) | `suite.md` |
 | git author | `<Name> <<id>+<handle>@users.noreply.github.com>` | `<repo>` — `git log -1 --format="%an <%ae>"` |
-| local files | `MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` | `<repo>/.gitignore` |
+| local files | `HPChandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` | `<repo>/.gitignore` |
 | warnings | `<-Wall -Wextra -Wpedantic -Werror>`; `.cu` without `-Wpedantic` | `<repo>/CMakeLists.txt:<line>` |
 | CI | `<OS + CUDA versions>` | `<repo>/.github/workflows/ci.yml:<line>` |
 | gate exit codes | `0/1/2` | `<repo>/README.md:<line>` |
@@ -115,7 +115,7 @@ dependencies, premature optimizations, PRs).
 ## §11 — Startup prompt for the new session
 
 Copyable block with: **M0 as the first step** (installer command, git identity, verification), then
-read the MASTERHANDOFF, the first action (usually the spike), the stop criterion, the constraints in
+read the HPChandoff, the first action (usually the spike), the stop criterion, the constraints in
 one line, the repos not to touch. Whoever pastes that block must be able to start without opening
 other files.
 

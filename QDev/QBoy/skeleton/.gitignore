@@ -8,9 +8,9 @@ __pycache__/
 *.pyc
 node_modules/
 
-# --- QMan: local documents do not ship ---
-MASTERHANDOFF.md
+# --- QBoy: local documents do not ship ---
+DEVhandoff.md
 HANDOFF.md
 *_REVIEW.md
 PLAN_*.md
-# --- end QMan ---
+# --- end QBoy ---

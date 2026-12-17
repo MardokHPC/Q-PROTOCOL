@@ -1,5 +1,5 @@
 #!/bin/sh
-# QMan - pre-commit: the memory declared in PROJECT.json must match the staged index.
+# QBoy - pre-commit: the memory declared in PROJECT.json must match the staged index.
 # Skip with:  git commit --no-verify
 # Enable with: git config core.hooksPath tools/hooks
 
@@ -11,7 +11,7 @@ cd "$ROOT" || exit 1
 
 if [ ! -f tools/check_memory.py ]; then
     echo "pre-commit: tools/check_memory.py is missing; commit blocked." >&2
-    echo "  Restore it from a QMan checkout: python <path-to-qman>/install.py . --update-tools" >&2
+    echo "  Restore it from a QBoy checkout: python <path-to-qboy>/install.py . --update-tools" >&2
     echo "  Or bypass knowingly with: git commit --no-verify" >&2
     exit 1
 fi

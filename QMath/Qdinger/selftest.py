@@ -244,7 +244,7 @@ def main():
         and data1 == expected_json
         and (p1 / "tools" / "check_memory.py").read_bytes() == CHECK_SOURCE.read_bytes()
         and "{{" not in agents1
-        and "MASTERHANDOFF.md" in agents1
+        and "MATHhandoff.md" in agents1
         and "Qdinger-1" in agents1
         and "\n# Qdinger-1\n" in "\n" + read_text(p1 / "tools" / "check_memory.py")[:200]
         and "# Qdinger-1\n" in read_text(p1 / "tools" / "hooks" / "pre-commit")[:200]
@@ -252,7 +252,7 @@ def main():
         and not (p1 / ".git").exists()
         and all(
             x in gitignore1
-            for x in ("MASTERHANDOFF.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md", "Qdinger-1")
+            for x in ("MATHhandoff.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md", "Qdinger-1")
         )
         and "schema" not in data1
         and "contract" not in data1
@@ -337,7 +337,7 @@ def main():
         result.returncode == 0
         and b"build/\r\n" in data_crlf
         and b"# --- Qdinger-1: local documents do not ship ---\r\n" in data_crlf
-        and b"MASTERHANDOFF.md\r\n" in data_crlf
+        and b"MATHhandoff.md\r\n" in data_crlf
         and b"\n" not in data_crlf.replace(b"\r\n", b"")
         and fresh_ignore.startswith("# --- Qdinger-1"),
         last_line(result),
@@ -1058,7 +1058,7 @@ def main():
     p_min = base / "minimal"
     install(p_min, "--name", "minimal")
     minimal = read_json(p_min / "PROJECT.json")
-    minimal.update({"schema": 1, "updated": today, "claims": "CLAIMS.md", "contract": "MASTERHANDOFF.md"})
+    minimal.update({"schema": 1, "updated": today, "claims": "CLAIMS.md", "contract": "MATHhandoff.md"})
     write_file(p_min / "PROJECT.json", json.dumps(minimal, indent=2) + "\n")
     extra_ok = verify(p_min)
     missing = read_json(p_min / "PROJECT.json")
@@ -1077,7 +1077,7 @@ def main():
     # ------------------------------------------------------------------ 19 git + contract + gitignore
     p6 = base / "git-contract"
     p6.mkdir(parents=True)
-    write_file(p6 / "MASTERHANDOFF.md", "# Fake contract\n\nDecision 1.\n")
+    write_file(p6 / "MATHhandoff.md", "# Fake contract\n\nDecision 1.\n")
     write_file(p6 / ".gitignore", "build/\n*.log\n")
     git("init", "-q", cwd=p6)
     result = install(p6, "--name", "git-contract")
@@ -1092,7 +1092,7 @@ def main():
         and hook_mode6.startswith("100755 ")
         and "build/" in gitignore6
         and "*.log" in gitignore6
-        and "MASTERHANDOFF.md" in gitignore6
+        and "MATHhandoff.md" in gitignore6
         and "Qdinger-1" in gitignore6
         and untracked_check.returncode == 0
         and "FAIL" not in untracked_check.stdout,
@@ -1114,17 +1114,17 @@ def main():
         add6.returncode == 0
         and commit6.returncode == 0
         and "HANDOFF.md" not in files6
-        and "MASTERHANDOFF.md" not in files6,
+        and "MATHhandoff.md" not in files6,
         (commit6.stdout + commit6.stderr).strip()[-300:],
     )
-    git("add", "-f", "MASTERHANDOFF.md", cwd=p6)
+    git("add", "-f", "MATHhandoff.md", cwd=p6)
     tracked_contract = verify(p6)
     commit6b = git("commit", "-m", "forced", cwd=p6)
     check(
-        "tracked MASTERHANDOFF.md: verifier FAIL and commit blocked",
+        "tracked MATHhandoff.md: verifier FAIL and commit blocked",
         tracked_contract.returncode == 1
         and "FAIL" in tracked_contract.stdout
-        and "MASTERHANDOFF.md" in tracked_contract.stdout
+        and "MATHhandoff.md" in tracked_contract.stdout
         and commit6b.returncode != 0,
         "verifier: %s | commit: %s"
         % (last_line(tracked_contract), (commit6b.stderr or commit6b.stdout).strip()[-120:]),
@@ -1133,7 +1133,7 @@ def main():
     # ------------------------------------------------------------------ 20 clean clone without local docs
     p_clone = base / "clean-clone"
     cloned = git("clone", "-q", str(p_m0), str(p_clone), cwd=base)
-    clone_missing_local = not (p_clone / "HANDOFF.md").exists() and not (p_clone / "MASTERHANDOFF.md").exists()
+    clone_missing_local = not (p_clone / "HANDOFF.md").exists() and not (p_clone / "MATHhandoff.md").exists()
     verified = verify(p_clone)
     check(
         "clean clone without local documents stays green",
@@ -1833,7 +1833,7 @@ def main():
         and "`history/` is tracked" in template_text
         and "After a clone, rerun `git config core.hooksPath tools/hooks`" in template_text
         and "After M0, verified by the session" in checklist_text
-        and "If `MASTERHANDOFF.md` already exists" in agent_text
+        and "If `MATHhandoff.md` already exists" in agent_text
         and "If the file already exists" not in agent_text
         and "adversarial review not performed" in agent_text
     )

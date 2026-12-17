@@ -40,10 +40,10 @@ Pass every point. If one fails, fix the document — not the checklist.
 17. The document is delivered **finished**. No "TODO" in the body, no "to be decided" without a line
     saying who decides and when. What remains open goes in §13, ticked or not — not left half done
     inside a section.
-18. **The contract is local, not published**: if the project already has a repo, `MASTERHANDOFF.md`
-    must be ignored (`git check-ignore -v MASTERHANDOFF.md`). If it is not, it is forbidden to write
+18. **The contract is local, not published**: if the project already has a repo, `HPChandoff.md`
+    must be ignored (`git check-ignore -v HPChandoff.md`). If it is not, it is forbidden to write
     it there: first fix the `.gitignore`, then write.
-19. **No pointer to a document that is not published.** Search `§`, `MASTERHANDOFF`, `plan`, `contract`
+19. **No pointer to a document that is not published.** Search `§`, `HPChandoff`, `plan`, `contract`
     in every project file that will end up in the repo: a `§3.7` in a public `CMakeLists.txt` points
     to a file the reader does not have, and the reader concludes the repo is incomplete. Citations
     to the docs of *other* public repos are legitimate and stay. **Protocol files are exempt**:

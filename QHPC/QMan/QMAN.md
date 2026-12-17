@@ -24,7 +24,7 @@
 | file | owns | when it is written |
 |---|---|---|
 | `AGENTS.md` (or the name in `"agents"`) | routing, session protocol, invariants, traps | almost never: it is the operating contract |
-| `MASTERHANDOFF.md` (if it exists) | **direction, decisions, project standards** | when a decision changes: it is updated, and §0 says what changed |
+| `HPChandoff.md` (if it exists) | **direction, decisions, project standards** | when a decision changes: it is updated, and §0 says what changed |
 | `HANDOFF.md` | live state: version, done, open, next 3 moves | **at every end of session, overwritten** |
 | `PROJECT.json` | machine state: version, branch, release commit, tag, manifest, image | at every release |
 | `STATE.md` | measured numbers | when a number is born to defend |
@@ -34,7 +34,7 @@
 `STATE.md` **is not born with the project**: it appears the day the first measurement exists. An
 empty numbers file is the first decorative thing one writes and the last one updated.
 
-**`MASTERHANDOFF.md` is gold.** If it exists, it is the first document to read: it says what we
+**`HPChandoff.md` is gold.** If it exists, it is the first document to read: it says what we
 build, with which conventions and in what order. QMan does not duplicate it and does not write it —
 it is not QMan's — but it puts it at the top of the routing and in the session protocol. On
 contradiction it wins on decisions; numbers stay with `STATE.md`. One fact, one owner: even when
@@ -50,7 +50,7 @@ python QHPC/QMan/install.py <folder> --name <project>
 
 - **additive**: overwrites nothing that exists; prints what it created and what it skipped;
 - **`.gitignore`**: creates it if missing; if it exists, **appends** the block of local documents
-  (`MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`) without touching the project's rules;
+  (`HPChandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`) without touching the project's rules;
 - **`.gitattributes`**: creates it or appends the hook rule (`tools/hooks/* text eol=lf`), so the hook
   stays LF across checkouts even with `core.autocrlf=true`;
 - if `AGENTS.md` already exists, the skeleton goes to **`QMAN.md`** and `PROJECT.json` declares it in

@@ -48,7 +48,7 @@ RESERVED_NAMES = {
     ".gitattributes",
     "agents.md",
     "qdinger.md",
-    "masterhandoff.md",
+    "mathhandoff.md",
 }
 RESERVED_DIRS = {"tools", "history"}
 AGENT_FILES = {"AGENTS.md", "QDINGER.md"}
@@ -58,7 +58,7 @@ AGENTS_TEMPLATE = """# {{AGENT_FILE}} — {{PROJECT}}
 <!-- Qdinger-1 -->
 
 > Operating contract of the project: read at the start of every session.
-> It does not say *what* we build (if needed, `MASTERHANDOFF.md` does): it says **where the truth lives**,
+> It does not say *what* we build (if needed, `MATHhandoff.md` does): it says **where the truth lives**,
 > **how we work** and **what must not be touched**. Protocol: **Qdinger-1**.
 
 <to fill in: the project in three lines.>
@@ -71,7 +71,7 @@ Scope: <to fill in: what is inside and what is outside, in one line.>
 
 | need | file | note |
 |---|---|---|
-| **direction, decisions, standards** | `MASTERHANDOFF.md` | if it exists it is gold: read at session start and wins on decisions. Never copied here |
+| **direction, decisions, standards** | `MATHhandoff.md` | if it exists it is gold: read at session start and wins on decisions. Never copied here |
 | **live state** | `{{LIVE_STATE}}` | one page, overwritten at every end of session |
 | **claims and statuses** | `CLAIMS.md` | single source for the status of a claim; quoted by ID `C-xx` |
 | **measured numbers** | `STATE.md` | single source for numbers: date, source, configuration |
@@ -85,7 +85,7 @@ Scope: <to fill in: what is inside and what is outside, in one line.>
 
 ## Session protocol
 
-1. **Start**: `git status -sb`, `MASTERHANDOFF.md` if it exists, `{{LIVE_STATE}}`, then `CLAIMS.md` and `PROBES.md`.
+1. **Start**: `git status -sb`, `MATHhandoff.md` if it exists, `{{LIVE_STATE}}`, then `CLAIMS.md` and `PROBES.md`.
 2. **Before quoting a number**: it must be in `STATE.md` with date, source and configuration.
 3. **Before measuring**: read the probe in `PROBES.md` (gate, kill, budget) and check `NEGATIVES.md`.
 4. **Before changing a status**: `CLAIMS.md` (status, date, resolvable source); what dies goes to `NEGATIVES.md`.
@@ -116,7 +116,7 @@ python tools/check_memory.py     # 0 = consistent, 1 = drift
 - **One fact, one owner.** Never two tables with the same numbers.
 - **Nothing is deleted; what dies stays on the record**: chronology in `history/`, negatives in `NEGATIVES.md`, old files in `_archive/`.
 - **Only the skeleton and its references are checked**: the verifier does not prove that a proof or a source is true.
-- **Local documents**: `MASTERHANDOFF.md`, the live state (`{{LIVE_STATE}}`), `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` stay out of git (`.gitignore` and `.gitattributes` keep the hook LF).
+- **Local documents**: `MATHhandoff.md`, the live state (`{{LIVE_STATE}}`), `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` stay out of git (`.gitignore` and `.gitattributes` keep the hook LF).
 - **Git identity per repository**, never the global one: set `user.name` and `user.email` in the repo.
 """
 
@@ -125,7 +125,7 @@ HANDOFF_TEMPLATE = """# HANDOFF — {{PROJECT}}
 <!-- Qdinger-1 -->
 
 > One page, **overwritten** at every end of session. It is not a diary: chronology goes to `history/`,
-> numbers to `STATE.md`, claims to `CLAIMS.md`, negatives to `NEGATIVES.md`, direction to `MASTERHANDOFF.md`.
+> numbers to `STATE.md`, claims to `CLAIMS.md`, negatives to `NEGATIVES.md`, direction to `MATHhandoff.md`.
 > Last update: {{DATE}}.
 
 ## Where we are
@@ -402,12 +402,12 @@ def validate_relative(value, label, destination, reserved=False):
 def gitignore_block(live_state):
     lines = [
         "# --- Qdinger-1: local documents do not ship ---",
-        "MASTERHANDOFF.md",
+        "MATHhandoff.md",
         "HANDOFF.md",
         "*_REVIEW.md",
         "PLAN_*.md",
     ]
-    if live_state and live_state not in ("MASTERHANDOFF.md", "HANDOFF.md") and live_state not in lines:
+    if live_state and live_state not in ("MATHhandoff.md", "HANDOFF.md") and live_state not in lines:
         lines.append(live_state)
     lines.append("# --- end Qdinger-1 ---")
     return lines
@@ -420,7 +420,7 @@ def gitignore_action(destination, live_state):
     text = path.read_bytes().decode("utf-8-sig", errors="replace")
     if GITIGNORE_MARKER not in text:
         return "append"
-    if not live_state or live_state in ("MASTERHANDOFF.md", "HANDOFF.md"):
+    if not live_state or live_state in ("MATHhandoff.md", "HANDOFF.md"):
         return "skip"
     inside = False
     for line in text.splitlines():

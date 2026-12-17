@@ -92,9 +92,9 @@ Conventions: `actions/checkout@v5`, `ilammy/msvc-dev-cmd@v1` only on Windows,
 - **Git identity per repo, never the global one**: `<Name> <<id>+<handle>@users.noreply.github.com>`
   (the GitHub noreply address of the account). Set it with `git config user.name` / `user.email` right
   after `git init`. A personal email must not appear in any commit: the author is public data.
-- **Local documents, never published**: `MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`.
+- **Local documents, never published**: `HPChandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`.
 - Code, README, docs, commit messages, CHANGELOG and **every tracked document** (`AGENTS.md`
-  included) are in **English**. The local contract (`MASTERHANDOFF.md`) is local and never published;
+  included) are in **English**. The local contract (`HPChandoff.md`) is local and never published;
   keep it in English too. Do not mix: the file you publish is the one people read.
 
 ## README

@@ -1,6 +1,6 @@
-# template.md — skeleton of `MASTERHANDOFF.md`
+# template.md — skeleton of `DEVhandoff.md`
 
-Skeleton of `MASTERHANDOFF.md` for the QDev suite. When a better one comes out, replace this file:
+Skeleton of `DEVhandoff.md` for the QDev suite. When a better one comes out, replace this file:
 do not append sections.
 
 General rule: **every section must be able to make someone go wrong if it is missing.** If a section
@@ -11,7 +11,7 @@ Typical length: 400-600 lines. Under 300 something is missing; over 900 it is pr
 ---
 
 ```markdown
-# MASTERHANDOFF — `<project>`
+# DEVhandoff — `<project>`
 
 > Project direction. Read it in full before touching anything. It contains: objective, decisions
 > already taken (do not reopen them without reason), architecture, semantics, milestones with hours,
@@ -77,7 +77,7 @@ its subtotal. Explicit progress rule: no milestone is closed with red tests or u
 least one milestone is a *gate*: if it fails, the project changes shape.
 
 The first row is always **M0 — install the protocol** (~15 min): installer command
-(`python QDev/QMan/install.py <folder> --name <project> [--with-state]`), local git identity (name and
+(`python QDev/QBoy/install.py <folder> --name <project> [--with-state]`), local git identity (name and
 email), `tools/check_memory.py` green, `.gitignore` with the local documents. If M0 does not pass, no
 code is written: it is the cost that avoids redoing everything at M5.
 
@@ -90,7 +90,7 @@ code is written: it is the cost that avoids redoing everything at M5.
 | repo language | English (code, README, docs, commits, tracked documents) | `<repo>/README.md:1` |
 | contract language | English (never published) | `suite.md` |
 | git author | `<Name> <<id>+<handle>@users.noreply.github.com>` | `<repo>` — `git log -1 --format="%an <%ae>"` |
-| local files | `MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` | `<repo>/.gitignore` |
+| local files | `DEVhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` | `<repo>/.gitignore` |
 | runtime / lockfile | `<runtime and version>`; `<lockfile>` | `<repo>/<manifest>:<line>` |
 | format / lint | `<command>` | `<repo>/<config>:<line>` |
 | type check | `<command or not used>` | `<repo>/<config>:<line>` |
@@ -100,7 +100,7 @@ code is written: it is the cost that avoids redoing everything at M5.
 
 Rows you do not find in the files are not invented: write "not declared" and flag it in §0.
 
-Then, in short prose: who owns these rules (`AGENTS.md`, installed by QMan, makes them executable at
+Then, in short prose: who owns these rules (`AGENTS.md`, installed by QBoy, makes them executable at
 the start of the session) and the conflict resolution rule — the contract wins on decisions, `STATE.md`
 on numbers, `AGENTS.md` on routing.
 
@@ -119,7 +119,7 @@ dependencies, premature optimizations, PRs).
 ## §11 — Startup prompt for the new session
 
 Copyable block with: **M0 as the first step** (installer command, git identity, verification), then
-read the MASTERHANDOFF, the first action (usually the spike), the stop criterion, the constraints in
+read the DEVhandoff, the first action (usually the spike), the stop criterion, the constraints in
 one line, the repos not to touch. Whoever pastes that block must be able to start without opening
 other files.
 

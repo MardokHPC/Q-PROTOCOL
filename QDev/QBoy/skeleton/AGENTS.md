@@ -14,7 +14,7 @@ Scope: <to fill in — what is inside and what is outside, in one line>.
 
 | need | file | note |
 |---|---|---|
-| **direction, decisions, standards** | `MASTERHANDOFF.md` | if it exists it is gold: read it at session start, and it wins over any other document on decisions. Never duplicated here |
+| **direction, decisions, standards** | `DEVhandoff.md` | if it exists it is gold: read it at session start, and it wins over any other document on decisions. Never duplicated here |
 | **current state** | `{{LIVE_STATE}}` | one page, overwritten every session |
 | **machine state** | `PROJECT.json` + `tools/check_memory.py` | verify, don't narrate |
 | **measured numbers** | `STATE.md` | single source. A number that is not here does not exist |
@@ -23,13 +23,13 @@ Scope: <to fill in — what is inside and what is outside, in one line>.
 | chronology | `history/YYYY-MM.md` | appended, never rewritten |
 | decisions and lessons | a notes file outside the repo, if you use one | <to fill in or delete the row> |
 
-<!-- MASTERHANDOFF.md vs this file: the contract owns direction, this file owns routing and the
+<!-- DEVhandoff.md vs this file: the contract owns direction, this file owns routing and the
      session protocol. If they disagree on a decision, the contract wins. If they disagree on a
      number, STATE.md wins. One fact, one owner — that is the point of the split. -->
 
 ## Session protocol
 
-1. **Start**: `git status -sb`, version, `MASTERHANDOFF.md` if it exists, `{{LIVE_STATE}}`. That is enough.
+1. **Start**: `git status -sb`, version, `DEVhandoff.md` if it exists, `{{LIVE_STATE}}`. That is enough.
 2. **Before quoting a number**: it must be in `STATE.md` with date, source and configuration.
 3. **Before measuring**: read the method (where the configuration lives) and the list of retired
    measurements, if there is one.
@@ -66,6 +66,6 @@ python tools/check_memory.py     # 0 = consistent, 1 = drift
   version 0.6, and someone will work on it believing the opposite.
 - **Language**: code, README, docs, commit messages and every tracked document are in English.
   The local contract follows the same rule and never ships.
-- **Local documents never ship**: `MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` stay
+- **Local documents never ship**: `DEVhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` stay
   out of git (`.gitignore` enforces it).
 - **Git identity is per repository**, never the global one: set `user.name` and `user.email` at init.

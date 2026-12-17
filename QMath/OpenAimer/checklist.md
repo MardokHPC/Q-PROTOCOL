@@ -24,4 +24,4 @@ Pass every point. If one fails, fix the document — not the checklist.
 
 ## After M0, verified by the session
 
-18. **M0 state is green**: `PROJECT.json` valid; `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is `100755`; `python tools/check_memory.py` exits 0; `MASTERHANDOFF.md` is ignored (`git check-ignore MASTERHANDOFF.md`); registries coherent; every status lives in `CLAIMS.md` and every number in `STATE.md`.
+18. **M0 state is green**: `PROJECT.json` valid; `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is `100755`; `python tools/check_memory.py` exits 0; `MATHhandoff.md` is ignored (`git check-ignore MATHhandoff.md`); registries coherent; every status lives in `CLAIMS.md` and every number in `STATE.md`.

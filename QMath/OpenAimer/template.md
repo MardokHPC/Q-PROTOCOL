@@ -1,7 +1,7 @@
-# template.md — skeleton of `MASTERHANDOFF.md` for OpenAimer
+# template.md — skeleton of `MATHhandoff.md` for OpenAimer
 
 Structure of the initial contract of a mathematical or theoretical research project, aligned with
-Qdinger-1. OpenAimer writes one `MASTERHANDOFF.md` per project; this file is the skeleton it follows.
+Qdinger-1. OpenAimer writes one `MATHhandoff.md` per project; this file is the skeleton it follows.
 When a better one comes out, replace this file: do not append sections.
 
 General rule: **every section must be able to make someone go wrong if it is missing.** If a
@@ -12,7 +12,7 @@ do not remain in the delivered document.
 ---
 
 ```markdown
-# MASTERHANDOFF — `<project>`
+# MATHhandoff — `<project>`
 
 > Initial contract of the research project. Read it in full before touching anything.
 > It contains: what changed from the initial idea, the exact question, the state of the art with
@@ -187,10 +187,10 @@ Register each `P-xx` row in `PROBES.md` before running; closure follows `PROBES.
 
 - Language of this document: `<English (default) or the language fixed by the project>`.
 - Language of repo files and commands: `<...>`.
-- Local documents, never tracked: `MASTERHANDOFF.md` and the project's `live_state` path (`HANDOFF.md` by default); `history/` is tracked.
+- Local documents, never tracked: `MATHhandoff.md` and the project's `live_state` path (`HANDOFF.md` by default); `history/` is tracked.
 - Other convention: `<...>`.
 
-**Who wins on contradiction.** `MASTERHANDOFF.md` (and its most recent §14) on decisions and scope;
+**Who wins on contradiction.** `MATHhandoff.md` (and its most recent §14) on decisions and scope;
 `CLAIMS.md` on claim status; `STATE.md` on numbers; `NEGATIVES.md` on what is dead; `AGENTS.md` (or `QDINGER.md`) on
 routing and session; `PROJECT.json` + `tools/check_memory.py` on machine facts. Fix the non-owner
 file, never the owner.
@@ -227,7 +227,7 @@ file, never the owner.
 > the first probe, the stop criterion, the constraints in one line, the projects not to touch.
 
 ~~~text
-You are the research session for <project>. Read MASTERHANDOFF.md in full.
+You are the research session for <project>. Read MATHhandoff.md in full.
 M0: from the Q-PROTOCOL checkout run `python QMath/Qdinger/install.py <folder> --name <project> [--with-state]` (or use the full path to `install.py`).
 If the folder is not a git repo: `git init`, set local `user.name` and `user.email`, `git add -A`,
 `git config core.hooksPath tools/hooks`, `git update-index --chmod=+x tools/hooks/pre-commit`,

@@ -4,7 +4,7 @@ build*/
 CMakeUserPresets.json
 
 # --- QMan: local documents do not ship ---
-MASTERHANDOFF.md
+HPChandoff.md
 HANDOFF.md
 *_REVIEW.md
 PLAN_*.md

@@ -64,7 +64,7 @@ RESERVED_NAMES = {
     ".gitattributes",
     "agents.md",
     "qdinger.md",
-    "masterhandoff.md",
+    "mathhandoff.md",
 }
 RESERVED_DIRS = {"tools", "history"}
 REGISTRY_FILES = {"project.json", "claims.md", "negatives.md", "probes.md"}
@@ -1005,11 +1005,11 @@ def main():
                         ok = False
         info["ok"] = ok
 
-    # 3. git rules: live state and MASTERHANDOFF.md must not be tracked
+    # 3. git rules: live state and MATHhandoff.md must not be tracked
     if inside_git:
-        tracked_contract = is_tracked("MASTERHANDOFF.md")
+        tracked_contract = is_tracked("MATHhandoff.md")
         record(
-            "MASTERHANDOFF.md not tracked",
+            "MATHhandoff.md not tracked",
             "not in git ls-files",
             "tracked" if tracked_contract else "not tracked",
             not tracked_contract,

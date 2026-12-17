@@ -25,7 +25,7 @@
 | file | owns | when | git |
 |---|---|---|---|
 | `AGENTS.md` (or `QDINGER.md` if AGENTS.md is foreign, declared in `agents`) | routing, session protocol, invariants, traps | almost never | yes |
-| `MASTERHANDOFF.md` (if it exists) | direction, decisions, standards; §14 amendments | written by the contract; then §14 only | **no** (local, ignored) |
+| `MATHhandoff.md` (if it exists) | direction, decisions, standards; §14 amendments | written by the contract; then §14 only | **no** (local, ignored) |
 | `HANDOFF.md` (or the `live_state` path) | live state: where we are, open, next 3 | end of session, overwritten | **no** (local, ignored) |
 | `PROJECT.json` | machine state: `protocol`, `project`, `live_state`, `agents` only | installer | yes |
 | `CLAIMS.md` | claim registry (`C-xx`, claim, status, date, source) | whoever changes a status | yes |
@@ -39,10 +39,10 @@
 measurement. Every data row needs an ISO date, a value containing a digit, a source and a
 configuration; a pointer `STATE.md:line` must name a data row, never the header.
 
-**`MASTERHANDOFF.md` is gold.** If it exists, it is the first document to read: it says what we
+**`MATHhandoff.md` is gold.** If it exists, it is the first document to read: it says what we
 build, with which conventions and in what order. Qdinger does not duplicate, write or declare it;
-it lives as a local ignored file. A clean clone without `MASTERHANDOFF.md` and without the
-ignored live state stays green; `MASTERHANDOFF.md` must never be tracked in git (the verifier
+it lives as a local ignored file. A clean clone without `MATHhandoff.md` and without the
+ignored live state stays green; `MATHhandoff.md` must never be tracked in git (the verifier
 fails if it is). On contradiction the contract wins on decisions and scope (unless a more recent
 §14); numbers stay with `STATE.md`, claim status with `CLAIMS.md`, machine facts with
 `PROJECT.json` + `check_memory.py`.
@@ -58,7 +58,7 @@ python QMath/Qdinger/install.py <folder> --name <project> [--with-state]
 - **additive**: creates only gaps; never overwrites a foreign `AGENTS.md` (no exact ownership
   marker), even with `--force`: the skeleton goes to `QDINGER.md` and `agents` declares it;
 - **`.gitignore`** is created or the local-document block is appended; the block includes
-  `MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` and the effective `live_state`,
+  `MATHhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` and the effective `live_state`,
   respects the existing line endings and is idempotent through its Qdinger marker; changing
   `live_state` with `--force` adds the new path to the existing block while the old file stays;
 - **`.gitattributes`** is created or updated additively with `tools/hooks/* text eol=lf`, so the
@@ -68,7 +68,7 @@ python QMath/Qdinger/install.py <folder> --name <project> [--with-state]
   slash, symlink/junction component or hardlink target, no component ending with a dot or space,
   no `.git` component, not starting with `!` or `#`, and not a reserved name (`PROJECT.json`, `CLAIMS.md`,
   `NEGATIVES.md`, `PROBES.md`, `STATE.md`, `.gitignore`, `.gitattributes`, `AGENTS.md`,
-  `QDINGER.md`, `MASTERHANDOFF.md`), nor under `tools/` or `history/`; invalid values stop with
+  `QDINGER.md`, `MATHhandoff.md`), nor under `tools/` or `history/`; invalid values stop with
   exit 2 and no writes. Without `--force`, a different `--live-state` from the declared one stops
   with exit 2;
 - a second run without `--name` or `--live-state` reuses the values in `PROJECT.json`;
@@ -95,7 +95,7 @@ staged mode refuses to run from a subfolder of a parent repository.
 | scenario | what changes |
 |---|---|
 | **Qdinger alone** | `AGENTS.md` holds routing, protocol and invariants. It is the default: nothing else is needed |
-| **Qdinger + initial contract (OpenAimer)** | `MASTERHANDOFF.md` is gold and lives outside git: direction, decisions, standards. `AGENTS.md` points to it and does not copy it; registries hold statuses, numbers and negatives. The contract is never declared in `PROJECT.json` |
+| **Qdinger + initial contract (OpenAimer)** | `MATHhandoff.md` is gold and lives outside git: direction, decisions, standards. `AGENTS.md` points to it and does not copy it; registries hold statuses, numbers and negatives. The contract is never declared in `PROJECT.json` |
 | **already-started project** | `--dry-run` shows the gaps; installation writes only those. An existing live state is kept with `--live-state` or read from `PROJECT.json` |
 
 ## Maintenance
@@ -131,7 +131,7 @@ staged mode refuses to run from a subfolder of a parent repository.
 
 ## What Qdinger is not
 
-- It is not a project contract and does not say what to build: that, if needed, is `MASTERHANDOFF.md`.
+- It is not a project contract and does not say what to build: that, if needed, is `MATHhandoff.md`.
 - It is not a diary or a changelog: chronology has `history/`, decisions the contract.
 - It does not prove that a proof, a source, a number or a status is true: it checks the skeleton
   and its references; a green verifier is not mathematical truth. It cannot tell whether a

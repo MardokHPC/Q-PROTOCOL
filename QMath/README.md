@@ -1,10 +1,12 @@
 # QMath
 
+Research edition of the Self Pedantic Environment.
+
 Protocols for mathematical and theoretical research repositories.
 
 | folder | protocol | entry point |
 |---|---|---|
-| `OpenAimer/` | author of the initial contract (`MASTERHANDOFF.md`) of a research project: skeleton, checklist, agent | `OpenAimer/OpenAimer.md`, `OpenAimer/template.md`, `OpenAimer/checklist.md` |
+| `OpenAimer/` | author of the initial contract (`MATHhandoff.md`) of a research project: skeleton, checklist, agent | `OpenAimer/OpenAimer.md`, `OpenAimer/template.md`, `OpenAimer/checklist.md` |
 | `Qdinger/` | memory protocol of a research repo: claims, negatives, probes, numbers | `Qdinger/QDINGER.md` |
 
 ## Commands

@@ -4,7 +4,7 @@
 document. It exists to stop reinventing the conventions, not to replace them.
 
 QDev does not choose the language, the runtime or the repository layout: each project decides its
-stack in §3 of `MASTERHANDOFF.md`. The invariants below hold across stacks; the concrete values for
+stack in §3 of `DEVhandoff.md`. The invariants below hold across stacks; the concrete values for
 the chosen stack (paths, commands, versions) go in §8 with their source.
 
 ---
@@ -91,7 +91,7 @@ after the lockfile is committed.
 - **Git identity per repo, never the global one**: `<Name> <<id>+<handle>@users.noreply.github.com>`
   (the GitHub noreply address of the account). Set it with `git config user.name` / `user.email`
   right after `git init`. A personal email must not appear in any commit: the author is public data.
-- **Local documents, never published**: `MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`.
+- **Local documents, never published**: `DEVhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`.
 - Code, README, docs, commit messages, CHANGELOG and **every tracked document** (`AGENTS.md`
   included) are in **English**. The local contract is local and never published; keep it in English
   too. Do not mix: the file people find is the one they read.
@@ -119,7 +119,7 @@ reproduces it. **No number without an artifact.**
 - `docs/` explains the *why*; the code holds only invariants, platform traps and "why it is not
   obvious". Comment density in the code: ~3% of lines as a guide, no comment block over 3 lines.
   Prose goes in the docs, not in the sources.
-- The changelog follows Keep a Changelog; a change of decision is §0/§3 of `MASTERHANDOFF.md`, never a
+- The changelog follows Keep a Changelog; a change of decision is §0/§3 of `DEVhandoff.md`, never a
   second decision log.
 
 ## Security and data

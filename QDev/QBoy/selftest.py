@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""QMan - test the template on a temporary folder, touching no project.
+"""QBoy - test the template on a temporary folder, touching no project.
 
-Usage: python QDev/QMan/selftest.py [--keep]
+Usage: python QDev/QBoy/selftest.py [--keep]
 Exit 0 if every check passes, 1 otherwise. --keep leaves the folder to look at.
-The test folder is created under the system temporary directory (qman-selftest-*).
+The test folder is created under the system temporary directory (qboy-selftest-*).
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def remove_tree(path):
 
 
 def main():
-    base = Path(tempfile.mkdtemp(prefix="qman-selftest-"))
+    base = Path(tempfile.mkdtemp(prefix="qboy-selftest-"))
 
     # 1. installation in an empty folder
     project = base / "project-a"
@@ -74,14 +74,14 @@ def main():
     )
     check(
         "the contract is gold in the routing",
-        "MASTERHANDOFF.md" in agents_text and "gold" in agents_text,
+        "DEVhandoff.md" in agents_text and "gold" in agents_text,
     )
     ignore = (project / ".gitignore").read_text(encoding="utf-8")
     check(
         "local documents do not ship",
         all(
             pattern in ignore
-            for pattern in ("MASTERHANDOFF.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md")
+            for pattern in ("DEVhandoff.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md")
         ),
     )
 
@@ -106,9 +106,9 @@ def main():
     check(
         "second run is a no-op: no twin contract, no duplicate gitignore block",
         result.returncode == 0
-        and not (project / "QMAN.md").exists()
-        and ignore_after.count("MASTERHANDOFF.md") == 1
-        and ignore_after.count("QMan: local documents do not ship") == 1,
+        and not (project / "QBOY.md").exists()
+        and ignore_after.count("DEVhandoff.md") == 1
+        and ignore_after.count("QBoy: local documents do not ship") == 1,
     )
 
     # 4. drift: the declared version does not match -> exit 1
@@ -164,9 +164,9 @@ def main():
     check(
         "name taken: alternative declared",
         result.returncode == 0
-        and (taken / "QMAN.md").is_file()
+        and (taken / "QBOY.md").is_file()
         and (taken / "AGENTS.md").read_text(encoding="utf-8") == original
-        and declared.get("agents") == "QMAN.md",
+        and declared.get("agents") == "QBOY.md",
         result.stderr.strip(),
     )
     verify = run(str(taken / "tools/check_memory.py"), cwd=str(taken))
@@ -198,7 +198,7 @@ def main():
 
         def git_test(*arguments):
             return subprocess.run(
-                ("git", "-c", "user.email=qman@example.invalid", "-c", "user.name=QMan") + arguments,
+                ("git", "-c", "user.email=qboy@example.invalid", "-c", "user.name=QBoy") + arguments,
                 cwd=str(released),
                 capture_output=True,
                 text=True,
@@ -252,7 +252,7 @@ def main():
         result.returncode == 0
         and "build/" in ignore
         and "*.log" in ignore
-        and "MASTERHANDOFF.md" in ignore,
+        and "DEVhandoff.md" in ignore,
         result.stderr.strip(),
     )
 
@@ -275,7 +275,7 @@ def main():
         run(str(INSTALL), str(first), "--name", "project-first-commit")
         (first / "VERSION").write_text("0.1.0\n", encoding="utf-8")
         subprocess.run(
-            ("git", "-c", "user.email=qman@example.invalid", "-c", "user.name=QMan", "add", "-A"),
+            ("git", "-c", "user.email=qboy@example.invalid", "-c", "user.name=QBoy", "add", "-A"),
             cwd=str(first),
             capture_output=True,
             timeout=120,
@@ -284,9 +284,9 @@ def main():
             (
                 "git",
                 "-c",
-                "user.email=qman@example.invalid",
+                "user.email=qboy@example.invalid",
                 "-c",
-                "user.name=QMan",
+                "user.name=QBoy",
                 "commit",
                 "-q",
                 "-m",
@@ -312,7 +312,7 @@ def main():
         )
         (first / "VERSION").write_text("9.9.9\n", encoding="utf-8")
         subprocess.run(
-            ("git", "-c", "user.email=qman@example.invalid", "-c", "user.name=QMan", "add", "-A"),
+            ("git", "-c", "user.email=qboy@example.invalid", "-c", "user.name=QBoy", "add", "-A"),
             cwd=str(first),
             capture_output=True,
             timeout=120,
@@ -321,9 +321,9 @@ def main():
             (
                 "git",
                 "-c",
-                "user.email=qman@example.invalid",
+                "user.email=qboy@example.invalid",
                 "-c",
-                "user.name=QMan",
+                "user.name=QBoy",
                 "commit",
                 "-q",
                 "-m",
@@ -415,7 +415,7 @@ def main():
         "--update-tools restores checker and hook and .gitattributes only",
         r_init.returncode == 0
         and r_up.returncode == 0
-        and "QMan - verify" in (up / "tools/check_memory.py").read_text(encoding="utf-8")
+        and "QBoy - verify" in (up / "tools/check_memory.py").read_text(encoding="utf-8")
         and "pre-commit:" in (up / "tools/hooks/pre-commit").read_text(encoding="utf-8")
         and (up / ".gitattributes").is_file()
         and "tools/hooks/* text eol=lf" in (up / ".gitattributes").read_text(encoding="utf-8")

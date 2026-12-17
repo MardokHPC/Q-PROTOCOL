@@ -1,7 +1,7 @@
 # HANDOFF — {{PROJECT}}
 
 > One page, **overwritten** every session. It is not a diary: chronology goes to `history/`,
-> decisions to your notes (if you use one), numbers to `STATE.md`, direction to `MASTERHANDOFF.md`.
+> decisions to your notes (if you use one), numbers to `STATE.md`, direction to `HPChandoff.md`.
 > Last update: {{DATE}}.
 
 ## State

@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # Documents that stay on the machine and must never be tracked.
-LOCAL = ["MASTERHANDOFF.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md"]
+LOCAL = ["HPChandoff.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md"]
 
 # Things that must not appear in a tracked file.
 PERSONAL = [r"@gmail\.com", r"@hotmail\.", r"@outlook\.", r"C:[\\/]Users[\\/]", r"/home/"]
@@ -55,7 +55,7 @@ ENGLISH = {
 ITALIAN_THRESHOLD = 6
 
 # The local contract never ships: its language is its own.
-LANGUAGE_EXEMPT = {"MASTERHANDOFF.md"}
+LANGUAGE_EXEMPT = {"HPChandoff.md"}
 
 checks = []
 

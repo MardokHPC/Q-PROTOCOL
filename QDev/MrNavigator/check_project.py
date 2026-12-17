@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # Documents that stay on the machine and must never be tracked.
-LOCAL = ["MASTERHANDOFF.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md"]
+LOCAL = ["DEVhandoff.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md"]
 
 # Things that must not appear in a tracked file.
 PERSONAL = [r"@gmail\.com", r"@hotmail\.", r"@outlook\.", r"C:[\\/]Users[\\/]", r"/home/", r"/Users/"]
@@ -61,7 +61,7 @@ ENGLISH = {
 ITALIAN_THRESHOLD = 6
 
 # The local contract never ships: its language is its own.
-LANGUAGE_EXEMPT = {"MASTERHANDOFF.md"}
+LANGUAGE_EXEMPT = {"DEVhandoff.md"}
 
 checks = []
 
@@ -256,7 +256,7 @@ def check_clean(folder):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Check the result of the QMan + MrContract protocols.")
+    parser = argparse.ArgumentParser(description="Check the result of the QBoy + MrNavigator protocols.")
     parser.add_argument("folder")
     parser.add_argument("--author-email", default=None)
     parser.add_argument("--json", action="store_true")

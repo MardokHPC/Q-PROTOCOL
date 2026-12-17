@@ -51,7 +51,7 @@ RESERVED_NAMES = {
     ".gitignore",
     ".gitattributes",
     "qman.md",
-    "masterhandoff.md",
+    "hpchandoff.md",
     "version",
 }
 RESERVED_DIRS = {"tools", "history"}
@@ -261,7 +261,7 @@ def gitignore_would_write(destination, live_state):
         return True
     if "QMan: local documents do not ship" not in text:
         return True
-    if live_state and live_state not in ("MASTERHANDOFF.md", "HANDOFF.md"):
+    if live_state and live_state not in ("HPChandoff.md", "HANDOFF.md"):
         lines = text.splitlines()
         if live_state not in lines and END_MARKER in lines:
             return True
@@ -271,12 +271,12 @@ def gitignore_would_write(destination, live_state):
 def gitignore_block(live_state):
     lines = [
         "# --- QMan: local documents do not ship ---",
-        "MASTERHANDOFF.md",
+        "HPChandoff.md",
         "HANDOFF.md",
         "*_REVIEW.md",
         "PLAN_*.md",
     ]
-    if live_state and live_state not in ("MASTERHANDOFF.md", "HANDOFF.md") and live_state not in lines:
+    if live_state and live_state not in ("HPChandoff.md", "HANDOFF.md") and live_state not in lines:
         lines.append(live_state)
     lines.append(END_MARKER)
     return "\n".join(lines) + "\n"
@@ -284,7 +284,7 @@ def gitignore_block(live_state):
 
 def gitignore_template(live_state):
     text = (SKELETON / ".gitignore").read_text(encoding="utf-8")
-    if not live_state or live_state in ("MASTERHANDOFF.md", "HANDOFF.md"):
+    if not live_state or live_state in ("HPChandoff.md", "HANDOFF.md"):
         return text
     lines = text.splitlines()
     if live_state not in lines and END_MARKER in lines:
@@ -305,7 +305,7 @@ def handle_gitignore(destination, live_state, dry_run):
         return "created: .gitignore"
     text = path.read_text(encoding="utf-8", errors="replace")
     if "QMan: local documents do not ship" in text:
-        if live_state and live_state not in ("MASTERHANDOFF.md", "HANDOFF.md"):
+        if live_state and live_state not in ("HPChandoff.md", "HANDOFF.md"):
             lines = text.splitlines()
             if live_state not in lines and END_MARKER in lines:
                 lines.insert(lines.index(END_MARKER), live_state)

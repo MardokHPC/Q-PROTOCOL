@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QMan - verify that the state declared in PROJECT.json matches the repo.
+"""QBoy - verify that the state declared in PROJECT.json matches the repo.
 
 Checks only what the JSON declares: version, branch, release commit, tag, manifest hash, image id,
 live state naming the version. Fields set to null are skipped, so a project on day zero passes with
@@ -81,7 +81,7 @@ def row(name, expected, found, ok, blocking=True):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="QMan memory verifier.")
+    parser = argparse.ArgumentParser(description="QBoy memory verifier.")
     parser.add_argument(
         "--staged",
         action="store_true",
@@ -260,11 +260,11 @@ def main():
     if count:
         row("registered worktrees", "1", count, count == 1, False)
 
-    # 7. the contract must stay local: a tracked MASTERHANDOFF.md ships the private notes
+    # 7. the contract must stay local: a tracked DEVhandoff.md ships the private notes
     if in_git:
-        tracked, _ = git("ls-files", "--", "MASTERHANDOFF.md")
+        tracked, _ = git("ls-files", "--", "DEVhandoff.md")
         if tracked:
-            row("MASTERHANDOFF.md is local", "not tracked", "tracked", False)
+            row("DEVhandoff.md is local", "not tracked", "tracked", False)
 
     # print
     width = max(len(r[0]) for r in rows) + 2

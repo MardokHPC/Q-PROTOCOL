@@ -1,11 +1,13 @@
 # QHPC
 
+GPU / HPC software edition of the Self Pedantic Environment.
+
 Protocols for GPU / HPC software repositories.
 
 | folder | protocol | entry point |
 |---|---|---|
 | `QMan/` | memory protocol of a software repo: files, state and measured numbers | `QMan/QMAN.md` |
-| `MrContract/` | author of the initial contract (`MASTERHANDOFF.md`) of a new project | `MrContract/MrContract.md` |
+| `MrContract/` | author of the initial contract (`HPChandoff.md`) of a new project | `MrContract/MrContract.md` |
 
 ## Commands
 

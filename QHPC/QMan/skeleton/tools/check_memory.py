@@ -260,11 +260,11 @@ def main():
     if count:
         row("registered worktrees", "1", count, count == 1, False)
 
-    # 7. the contract must stay local: a tracked MASTERHANDOFF.md ships the private notes
+    # 7. the contract must stay local: a tracked HPChandoff.md ships the private notes
     if in_git:
-        tracked, _ = git("ls-files", "--", "MASTERHANDOFF.md")
+        tracked, _ = git("ls-files", "--", "HPChandoff.md")
         if tracked:
-            row("MASTERHANDOFF.md is local", "not tracked", "tracked", False)
+            row("HPChandoff.md is local", "not tracked", "tracked", False)
 
     # print
     width = max(len(r[0]) for r in rows) + 2
