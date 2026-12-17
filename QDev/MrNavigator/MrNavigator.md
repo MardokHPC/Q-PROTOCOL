@@ -97,6 +97,10 @@ then close. If no reviewer is available, ask yourself that question in §0 and a
 
 - Write **only** `<project>/DEVhandoff.md`. No `git init`, no commit, no change to existing repos,
   no code file. If the folder does not exist, create it only to hold the document.
+- **Do not write agent definitions into the project repository.** Subagents live in the user scope
+  of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`); whoever clones the repository
+  installs their own agents and may use another framework. The repository contains no agent
+  definitions.
 - If the file already exists, **you update it**: fix the sections that no longer describe the project
   and add the corresponding line in §0. It is not rewritten from scratch and not left to go stale.
 - **§8 contains values, not pointers.** Every convention has the value (the command, the versions, the

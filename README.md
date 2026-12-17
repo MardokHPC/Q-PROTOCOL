@@ -23,6 +23,9 @@ repository root.
   `PROJECT.json`, registries) with a pre-commit check; each has a self-test in a temporary folder.
 - `MrNavigator` (QDev), `MrContract` (QHPC) and `OpenAimer` (QMath) write the initial contract of a
   new project.
+- Subagents are installed in the user scope of the framework, never inside a project repository:
+  for OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own
+  agents and may use another framework; the project repository contains no agent definitions.
 - Local documents never ship; tracked documents are in English.
 
 Requirements: Python 3.8+ and git.

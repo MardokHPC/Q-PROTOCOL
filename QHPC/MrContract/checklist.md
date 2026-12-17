@@ -49,6 +49,10 @@ Pass every point. If one fails, fix the document — not the checklist.
     to the docs of *other* public repos are legitimate and stay. **Protocol files are exempt**:
     `.gitignore`, `AGENTS.md` and `tools/check_memory.py` name the local documents as their content
     (ignore rules, routing, verification), not as pointers.
+20. **Agent definitions stay out of the repository**: the contract says that subagents live in the
+    user scope of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`), never in the
+    project, that whoever clones the repository installs their own agents and may use another
+    framework, and that the repository contains no agent definitions.
 
 ## The adversarial question (phase 7)
 

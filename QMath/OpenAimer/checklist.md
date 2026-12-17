@@ -21,7 +21,8 @@ Pass every point. If one fails, fix the document — not the checklist.
 15. **§13 is a frozen snapshot** (not updated after signing); **§14 has the exact heading `## §14 — Amendments`**, and every item has date, superseded section, artifact and "what does not change".
 16. **Language follows §8**; zero superlatives (guideline, not an automatic requirement).
 17. **If `reviewer` did not perform the review**, §0 says `adversarial review not performed`; never pass self-answers off as a review.
+18. **Agent definitions stay out of the repository**: the contract says that subagents live in the user scope of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`), never in the project, that whoever clones the repository installs their own agents and may use another framework, and that the repository contains no agent definitions.
 
 ## After M0, verified by the session
 
-18. **M0 state is green**: `PROJECT.json` valid; `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is `100755`; `python tools/check_memory.py` exits 0; `MATHhandoff.md` is ignored (`git check-ignore MATHhandoff.md`); registries coherent; every status lives in `CLAIMS.md` and every number in `STATE.md`.
+19. **M0 state is green**: `PROJECT.json` valid; `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is `100755`; `python tools/check_memory.py` exits 0; `MATHhandoff.md` is ignored (`git check-ignore MATHhandoff.md`); registries coherent; every status lives in `CLAIMS.md` and every number in `STATE.md`.

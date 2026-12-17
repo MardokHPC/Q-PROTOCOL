@@ -23,3 +23,7 @@ python QHPC/MrContract/check_project.py <folder> [--author-email EMAIL] [--json]
 consistency, local documents out of git, personal data, tracked file language, state check, active
 hook, clean tree. It needs a git repository; without `--author-email` it uses the repository-local
 `user.email`.
+
+Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
+`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
+use another framework; the project repository contains no agent definitions.

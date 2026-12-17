@@ -188,6 +188,7 @@ Register each `P-xx` row in `PROBES.md` before running; closure follows `PROBES.
 - Language of this document: `<English (default) or the language fixed by the project>`.
 - Language of repo files and commands: `<...>`.
 - Local documents, never tracked: `MATHhandoff.md` and the project's `live_state` path (`HANDOFF.md` by default); `history/` is tracked.
+- Agent definitions live in the user scope of the framework, never inside the repository: in OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones the repository installs their own agents and may use another framework; the repository contains no agent definitions.
 - Other convention: `<...>`.
 
 **Who wins on contradiction.** `MATHhandoff.md` (and its most recent §14) on decisions and scope;

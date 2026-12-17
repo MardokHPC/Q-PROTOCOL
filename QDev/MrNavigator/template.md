@@ -104,6 +104,11 @@ Then, in short prose: who owns these rules (`AGENTS.md`, installed by QBoy, make
 the start of the session) and the conflict resolution rule — the contract wins on decisions, `STATE.md`
 on numbers, `AGENTS.md` on routing.
 
+**Agent definitions stay outside the repository.** Subagents live in the user scope of the
+framework, never inside the project: in OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever
+clones the repository installs their own agents and may use another framework; the repository
+contains no agent definitions.
+
 ## §9 — Risks and mitigations
 
 Table `risk | probability | mitigation`. The probabilities must be honest: if the risk that kills the

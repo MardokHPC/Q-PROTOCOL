@@ -17,3 +17,7 @@ Run from the Q-PROTOCOL repository root.
 python QMath/Qdinger/install.py <folder> --name <project> [--with-state]    # install Qdinger
 python QMath/Qdinger/selftest.py                                            # Qdinger self-test
 ```
+
+Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
+`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
+use another framework; the project repository contains no agent definitions.

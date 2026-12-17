@@ -99,6 +99,10 @@ checklist.
 - Write **only** `<project>/MATHhandoff.md`. No `git init`, no commit, no code, no Qdinger
   installation, no changes to existing projects. If the folder does not exist, create it only to hold
   the document.
+- **Do not write agent definitions into the project repository.** Subagents live in the user scope
+  of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`); whoever clones the repository
+  installs their own agents and may use another framework. The repository contains no agent
+  definitions.
 - If `MATHhandoff.md` already exists: **do not rewrite it**. Append at the bottom, dated, in
   `## §14 — Amendments`, citing the superseded section and the artifact that motivates the change;
   each item also states what does not change.

@@ -26,3 +26,7 @@ hook, clean tree. It needs a git repository; without `--author-email` it uses th
 
 `QDev/MrNavigator/suite.md` is stack-agnostic: the stack of each project is a decision of its
 `DEVhandoff.md` (§3), and its values go in §8. The GPU / HPC conventions live in `QHPC/MrContract/`.
+
+Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
+`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
+use another framework; the project repository contains no agent definitions.
