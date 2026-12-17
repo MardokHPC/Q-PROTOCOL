@@ -1,0 +1,50 @@
+#!/bin/sh
+# QMan - pre-commit: the memory declared in PROJECT.json must match the staged index.
+# Skip with:  git commit --no-verify
+# Enable with: git config core.hooksPath tools/hooks
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+    echo "pre-commit: not inside a git repository; commit blocked." >&2
+    exit 1
+}
+cd "$ROOT" || exit 1
+
+if [ ! -f tools/check_memory.py ]; then
+    echo "pre-commit: tools/check_memory.py is missing; commit blocked." >&2
+    echo "  Restore it from a QMan checkout: python <path-to-qman>/install.py . --update-tools" >&2
+    echo "  Or bypass knowingly with: git commit --no-verify" >&2
+    exit 1
+fi
+
+PY=""
+for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' >/dev/null 2>&1; then
+        PY="$candidate"
+        break
+    fi
+done
+if [ -z "$PY" ] && command -v py >/dev/null 2>&1 && py -3 -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' >/dev/null 2>&1; then
+    PY="py -3"
+fi
+
+if [ -z "$PY" ]; then
+    echo "pre-commit: no working Python 3 found (tried python3, python, py -3); commit blocked." >&2
+    echo "  Install Python 3 or bypass knowingly with: git commit --no-verify" >&2
+    exit 1
+fi
+
+if [ "$PY" = "py -3" ]; then
+    py -3 tools/check_memory.py --staged
+    STATUS=$?
+else
+    "$PY" tools/check_memory.py --staged
+    STATUS=$?
+fi
+
+if [ "$STATUS" -ne 0 ]; then
+    echo "" >&2
+    echo "commit blocked: the staged memory does not match the repo." >&2
+    echo "Fix PROJECT.json or the repo and stage the fix. If you know what you are doing:" >&2
+    echo "  git commit --no-verify" >&2
+    exit 1
+fi

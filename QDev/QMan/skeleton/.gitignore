@@ -1,0 +1,16 @@
+# Build output
+build*/
+dist/
+.vs/
+
+# Language caches: delete the lines that do not apply to this project
+__pycache__/
+*.pyc
+node_modules/
+
+# --- QMan: local documents do not ship ---
+MASTERHANDOFF.md
+HANDOFF.md
+*_REVIEW.md
+PLAN_*.md
+# --- end QMan ---
