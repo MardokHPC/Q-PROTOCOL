@@ -19,6 +19,28 @@ Each family writes its own contract file: `DEVhandoff.md` (QDev), `HPChandoff.md
 Each folder has its own `README.md` with entry points and commands. Run commands from this
 repository root.
 
+## Specialist protocols (extensions)
+
+A specialist protocol is an extension of any memory core (`QBoy`, `QMan` or `Qdinger`): it owns its
+own files, ships one check under `tools/checks/` and never duplicates `AGENTS.md`, `HANDOFF.md`,
+`PROJECT.json` or `tools/check_memory.py`. The core pre-commit hook runs the staged memory check
+first, then every `tools/checks/*.py` in sorted name order.
+
+| folder | for | entry point |
+|---|---|---|
+| [`QDebug/`](QDebug/) | defect cycle in a software repo: reproduction, evidence/test, status, closure with a regression test | `QDebug/QDEBUG.md`, `QDebug/README.md` |
+
+```bash
+python QDebug/install.py <folder> --name <project>   # needs QBoy, QMan or Qdinger already installed
+python QDebug/selftest.py                             # QDebug self-test; touches no project
+python <project>/tools/checks/qdebug.py [--staged]    # defect registry check: 0 valid, 1 violated, 2 config
+```
+
+`QDebug` is installed in this repository too: `BUGS.md` and `tools/checks/qdebug.py` run on every
+commit. Its self-test proves in temporary git repositories that a valid registry passes through the
+core hook, an invalid fixture blocks the commit naming `tools/checks/qdebug.py`, and the installer
+leaves every core file byte-identical.
+
 - `QBoy` (QDev), `QMan` (QHPC) and `Qdinger` install a memory skeleton in a project (`AGENTS.md`,
   `PROJECT.json`, registries) with a pre-commit check; each has a self-test in a temporary folder.
 - `MrNavigator` (QDev), `MrContract` (QHPC) and `OpenAimer` (QMath) write the initial contract of a

@@ -26,7 +26,9 @@ hook, clean tree. It needs a git repository; without `--author-email` it uses th
 
 Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
 check first and then each extension in sorted name order; an absent directory is a no-op. See
-`QMan/QMAN.md` for the extension contract.
+`QMan/QMAN.md` for the extension contract. The first extension is QDebug:
+`python QDebug/install.py <folder> --name <project>` on a project with QMan installed (see
+`QDebug/README.md` and `QDebug/QDEBUG.md`).
 
 Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
 `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
