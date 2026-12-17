@@ -29,9 +29,15 @@ hook, clean tree. It needs a git repository; without `--author-email` it uses th
 
 Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
 check first and then each extension in sorted name order; an absent directory is a no-op. See
-`QBoy/QBOY.md` for the extension contract. The first extension is QDebug:
-`python QDebug/install.py <folder> --name <project>` on a project with QBoy installed (see
-`QDebug/README.md` and `QDebug/QDEBUG.md`).
+`QBoy/QBOY.md` for the extension contract. A QDev project with QBoy installed can add:
+
+- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`; see
+  `QDebug/README.md` and `QDebug/QDEBUG.md`.
+- **QMeasure** — provenance of `STATE.md` rows (`QMEASURE.json`): `python QMeasure/install.py <folder>
+  --name <project>`; see `QMeasure/README.md` and `QMeasure/QMEASURE.md`. It validates the fixed
+  five-column table `what | value | date | source | configuration`.
+- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`):
+  `python QBench/install.py <folder>`; see `QBench/README.md` and `QBench/QBENCH.md`.
 
 Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
 `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may

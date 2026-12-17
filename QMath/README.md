@@ -20,9 +20,16 @@ python QMath/Qdinger/selftest.py                                            # Qd
 
 Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
 check first and then each extension in sorted name order; an absent directory is a no-op. See
-`Qdinger/QDINGER.md` for the extension contract. The first extension is QDebug:
-`python QDebug/install.py <folder> --name <project>` on a project with Qdinger installed (see
-`QDebug/README.md` and `QDebug/QDEBUG.md`).
+`Qdinger/QDINGER.md` for the extension contract. A QMath project with Qdinger installed can add:
+
+- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`; see
+  `QDebug/README.md` and `QDebug/QDEBUG.md`.
+- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`):
+  `python QBench/install.py <folder>`; see `QBench/README.md` and `QBench/QBENCH.md`.
+
+QMeasure is not available for Qdinger: Qdinger already validates its own `STATE.md` rows (five-column
+schema `what | value | date | source | configuration`), and the QMeasure installer refuses a
+Qdinger-1 core.
 
 Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
 `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
