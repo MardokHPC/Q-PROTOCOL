@@ -1,0 +1,17 @@
+# QMath
+
+Protocols for mathematical and theoretical research repositories.
+
+| folder | protocol | entry point |
+|---|---|---|
+| `OpenAimer/` | author of the initial contract (`MASTERHANDOFF.md`) of a research project: skeleton, checklist, agent | `OpenAimer/OpenAimer.md`, `OpenAimer/template.md`, `OpenAimer/checklist.md` |
+| `Qdinger/` | memory protocol of a research repo: claims, negatives, probes, numbers | `Qdinger/QDINGER.md` |
+
+## Commands
+
+Run from the Q-PROTOCOL repository root.
+
+```bash
+python QMath/Qdinger/install.py <folder> --name <project> [--with-state]    # install Qdinger
+python QMath/Qdinger/selftest.py                                            # Qdinger self-test
+```

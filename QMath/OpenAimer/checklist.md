@@ -1,0 +1,27 @@
+# checklist.md — self-check before delivery
+
+Pass every point. If one fails, fix the document — not the checklist.
+
+## Contract, before delivery
+
+1. **§0 is not empty**: literature gate outcome and at least one correction to the initial idea with reason and consequence; if the core is already a theorem, the target is moved.
+2. **The question is quoted verbatim**: quoted text, source with URL, access date, and one line on what would count as an answer.
+3. **§2 has at least three real works with an identifier** (arXiv/DOI); for those used as a basis, a verbatim quote plus theorem/section; labels `[declared]`, `[deduced]`, `[not found]` are used and distinct; no "it is known that" without a source.
+4. **§2.1** says what is already a theorem and what remains open for the proposed object.
+5. **Target and non-target are explicit** in §5.
+6. **§4 fixes definitions and normalizations**: signs, factors of 2, units, intervals, rounding.
+7. **The thesis has exact quantifiers**; lemmas carry `C-xx` existing in `CLAIMS.md`, or are marked to create at M0.
+8. **§6 separates the three levels** — proof (human or formal), certified computation, numerical evidence (never a proof) — and, where there is computation, has at least one negative test that must fail and an independent oracle.
+9. **Every number** is a `STATE.md` data row (after M0) or "measured in P-xx" (before M0); no invented number, no "about".
+10. **§7 has the complete M0**, planned probes listed as `P-xx` with gate/kill/budget owned by `PROBES.md`, and at least one gate that changes the shape of the project; no duplicate PROBES table.
+11. **§8 has real conventions, who wins on contradiction and responsibilities**; `history/` is tracked; nothing is copied from `QDINGER.md`.
+12. **§9 has honest risks** including "already proved in the literature", "object too large / not certifiable", "proof with a hole"; **§10 has concrete prohibitions with a reason**, including publication, spending and registration.
+13. **§11 is a copyable prompt** that includes the complete M0: git init if needed, local identity, `git add -A`, `core.hooksPath tools/hooks`, `git update-index --chmod=+x tools/hooks/pre-commit`, commit, `check_memory.py`.
+14. **No "solves" or "proves" without `proved` in `CLAIMS.md`** (or the claim to create at M0).
+15. **§13 is a frozen snapshot** (not updated after signing); **§14 has the exact heading `## §14 — Amendments`**, and every item has date, superseded section, artifact and "what does not change".
+16. **Language follows §8**; zero superlatives (guideline, not an automatic requirement).
+17. **If `reviewer` did not perform the review**, §0 says `adversarial review not performed`; never pass self-answers off as a review.
+
+## After M0, verified by the session
+
+18. **M0 state is green**: `PROJECT.json` valid; `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is `100755`; `python tools/check_memory.py` exits 0; `MASTERHANDOFF.md` is ignored (`git check-ignore MASTERHANDOFF.md`); registries coherent; every status lives in `CLAIMS.md` and every number in `STATE.md`.

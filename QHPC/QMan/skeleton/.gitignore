@@ -1,0 +1,11 @@
+# Build output
+build*/
+.vs/
+CMakeUserPresets.json
+
+# --- QMan: local documents do not ship ---
+MASTERHANDOFF.md
+HANDOFF.md
+*_REVIEW.md
+PLAN_*.md
+# --- end QMan ---

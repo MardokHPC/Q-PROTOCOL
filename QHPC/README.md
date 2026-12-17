@@ -1,0 +1,23 @@
+# QHPC
+
+Protocols for GPU / HPC software repositories.
+
+| folder | protocol | entry point |
+|---|---|---|
+| `QMan/` | memory protocol of a software repo: files, state and measured numbers | `QMan/QMAN.md` |
+| `MrContract/` | author of the initial contract (`MASTERHANDOFF.md`) of a new project | `MrContract/MrContract.md` |
+
+## Commands
+
+Run from the Q-PROTOCOL repository root.
+
+```bash
+python QHPC/QMan/install.py <folder> --name <project>    # install QMan in a project
+python QHPC/QMan/selftest.py                              # QMan self-test; touches no project
+python QHPC/MrContract/check_project.py <folder> [--author-email EMAIL] [--json]
+```
+
+`check_project.py` runs seven mechanical checks on a project with QMan installed: git author
+consistency, local documents out of git, personal data, tracked file language, state check, active
+hook, clean tree. It needs a git repository; without `--author-email` it uses the repository-local
+`user.email`.

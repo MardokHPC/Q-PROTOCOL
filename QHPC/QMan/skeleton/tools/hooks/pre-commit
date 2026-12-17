@@ -1,0 +1,24 @@
+#!/bin/sh
+# QMan - pre-commit: the state declared in PROJECT.json must match the repo.
+# Skip it with:  git commit --no-verify
+# Enable with:   git config core.hooksPath tools/hooks
+
+PY=""
+if command -v python >/dev/null 2>&1; then
+    PY=python
+elif command -v python3 >/dev/null 2>&1; then
+    PY=python3
+fi
+
+if [ -z "$PY" ]; then
+    echo "pre-commit: python not found, memory check skipped" >&2
+    exit 0
+fi
+
+if ! "$PY" tools/check_memory.py; then
+    echo "" >&2
+    echo "commit blocked: the declared memory does not match the repo." >&2
+    echo "Update PROJECT.json (or fix the repo). If you know what you are doing:" >&2
+    echo "  git commit --no-verify" >&2
+    exit 1
+fi

@@ -1,0 +1,132 @@
+# template.md — skeleton of `MASTERHANDOFF.md`
+
+Skeleton of `MASTERHANDOFF.md`. When a better one comes out, replace this file: do not append
+sections.
+
+General rule: **every section must be able to make someone go wrong if it is missing.** If a section
+has no consequences, do not write it — a short, true document beats a long, decorative one.
+
+Typical length: 400-600 lines. Under 300 something is missing; over 900 it is prose.
+
+---
+
+```markdown
+# MASTERHANDOFF — `<project>`
+
+> Project direction. Read it in full before touching anything. It contains: objective, decisions
+> already taken (do not reopen them without reason), architecture, semantics, milestones with hours,
+> criteria of "done", standards, risks. **It is updated**: when a decision changes, the section is
+> corrected and §0 records what changed and why. Last update: <YYYY-MM-DD> (<what changed>).
+```
+
+## §0 — What changed from the initial idea
+
+**The section that distinguishes a handoff from a filled-in template.** 3-5 corrections, each with
+the reason and the consequence if it had not been made. An empty §0 means you did not look enough:
+every handoff finds something to correct (an incumbent that already did the work, an unreachable
+target, a double source of truth).
+
+If it is the first handoff of a new project, this is also where the assumptions made in its place and
+the things you do not know about the domain go.
+
+## §1 — Context
+
+Reference repos with absolute paths (structure and tone, not code), development machine with
+toolchain and GPU, work in parallel (what not to touch), state of the folder. If the folder already
+has code, **say it with the tag and the number of commits verified with git**.
+
+## §2 — Product objective
+
+Pitch in a blockquote (4-6 lines, concrete). Then:
+
+- **§2.1 the real gap** — table `what you want → tool` with the incumbents, and one line on what your
+  product is NOT. Here goes the incumbent that could dismantle you: declaring it yourself is worth
+  more than hiding it.
+- **who looks for it** — the concrete audience, not "developers".
+- **portfolio note** — what the repo demonstrates (competence, method) and which number demonstrates it.
+
+## §3 — Decisions already taken (binding)
+
+Numbered list. Each with: the decision, the reason, and what would have had to be redone without it.
+They must be things a new session could question and must not. 8-13 items.
+
+## §4 — Planned architecture
+
+Commentated folder tree (every file one line on what it contains), then the public API in a code block
+with the essential comments. The split decisions (header-only vs TU, INTERFACE vs STATIC) go here with
+their reason.
+
+## §5 — The technical core
+
+The part that wins or loses the project: algorithms, semantics, assumptions, formulas, invariants.
+Numbered subsections. Here you also say **what is impossible to know** and why: the limits of
+observability are part of the project, not footnotes.
+
+## §6 — Verification strategy (non-negotiable)
+
+How you prove it works: reference data, testable properties, fixtures, what runs without a GPU and
+what does not, which numbers are committed artifacts, which exit codes are tested at the boundaries.
+The principle of the suite: the part that requires hardware is small and declared; everything else
+runs on a free runner.
+
+## §7 — Milestones
+
+Table: `# | milestone | hours | Done when`. It must produce **a total** and **a publishable MVP** with
+its subtotal. Explicit progress rule: no milestone is closed with red tests or unmeasured numbers. At
+least one milestone is a *gate*: if it fails, the project changes shape.
+
+The first row is always **M0 — install the protocol** (~15 min): installer command
+(`python QHPC/QMan/install.py <folder> --name <project> [--with-state]`), local git identity (name and email),
+`tools/check_memory.py` green, `.gitignore` with the local documents. If M0 does not pass, no code is
+written: it is the cost that avoids redoing everything at M5.
+
+## §8 — Quality standards
+
+**Here go the values, not pointers.** A table with the source of every row:
+
+| convention | value | source |
+|---|---|---|
+| repo language | English (code, README, docs, commits, tracked documents) | `<repo>/README.md:1` |
+| contract language | English (never published) | `suite.md` |
+| git author | `<Name> <<id>+<handle>@users.noreply.github.com>` | `<repo>` — `git log -1 --format="%an <%ae>"` |
+| local files | `MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` | `<repo>/.gitignore` |
+| warnings | `<-Wall -Wextra -Wpedantic -Werror>`; `.cu` without `-Wpedantic` | `<repo>/CMakeLists.txt:<line>` |
+| CI | `<OS + CUDA versions>` | `<repo>/.github/workflows/ci.yml:<line>` |
+| gate exit codes | `0/1/2` | `<repo>/README.md:<line>` |
+
+Rows you do not find in the files are not invented: write "not declared" and flag it in §0.
+
+Then, in short prose: who owns these rules (`AGENTS.md`, installed by QMan, makes them executable at
+the start of the session) and the conflict resolution rule — the contract wins on decisions, `STATE.md`
+on numbers, `AGENTS.md` on routing.
+
+## §9 — Risks and mitigations
+
+Table `risk | probability | mitigation`. The probabilities must be honest: if the risk that kills the
+project is "high", write it. A risk closed during a spike stays in the table with "closed" and the
+number that closed it.
+
+## §10 — What NOT to do
+
+List of concrete prohibitions, each with the reason in one line. They are the things a new session,
+full of good will, would do to "improve" the project and instead ruins it (scope creep, rewrites,
+dependencies, premature optimizations, PRs).
+
+## §11 — Startup prompt for the new session
+
+Copyable block with: **M0 as the first step** (installer command, git identity, verification), then
+read the MASTERHANDOFF, the first action (usually the spike), the stop criterion, the constraints in
+one line, the repos not to touch. Whoever pastes that block must be able to start without opening
+other files.
+
+## §12 — Relation to the suite
+
+State verified with git (tags and CMake targets of the repos involved), what each one offers, and the
+rule: no dependency in the library. If there is no relation, say so in one line instead of inventing
+one.
+
+## §13 — Current state
+
+Checklist: what is decided (ticked), what is not done yet (empty), and the most important line —
+whether the project has code or is only a document. This block is updated together with the document:
+it is not a photo of day zero, it is the state of now.

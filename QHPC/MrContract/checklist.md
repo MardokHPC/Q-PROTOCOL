@@ -1,0 +1,71 @@
+# checklist.md — self-check before delivery
+
+Pass every point. If one fails, fix the document — not the checklist.
+
+## Content
+
+1. **§0 is not empty** and contains at least one correction to the initial idea with the reason. If it
+   is empty: you did not look enough, or the idea is already perfect and then say so.
+2. **The incumbents table names at least one real tool** and says what it does not do. If the pitch
+   says "nobody does X", did you verify it?
+3. **Every decision in §3 has the redo test**: if we did not take it now, what would we redo?
+4. **Every number is traceable**: either it is measured with a cited command, or it is marked "to be
+   measured in M0". No invented numbers, no "about".
+5. **Every "we will do X" has a one-line verifiable DoD.**
+6. **There is at least one declared cut**: something that does not enter v1.0 and the reason.
+7. **The milestones have hours and an MVP**, with the subtotal.
+8. **§10 contains concrete prohibitions**, not good intentions.
+9. **The cited state is verified with git**, not remembered: tag, HEAD, presence of code, open branches.
+
+## Form
+
+10. **No superlative** and none of the words: viral, revolutionary, definitive, unique, best ever.
+    Search for "!" in the document: if there is more than zero, look.
+11. **The language is coherent**: English in the document, in code file names, in commands and in
+    cited commit messages.
+12. **Structure and standard come from `suite.md`**: folders, CMake options, warnings, CI, exit codes,
+    licence, comment density. If you departed from it, is the reason written?
+13. **§8 is a table of values, and every row has the source `file:line`.** If a row says "see
+    `suite.md`", it is not a convention: it is a pointer whoever implements will not open.
+14. **The rows of the table were copied, not remembered**: language, git author with name and email,
+    `.gitignore` patterns, warnings, CI matrix. If one is missing because you did not find it, is it
+    written "not declared"?
+15. **M0 is executable without opening other files**: installer command, `git config user.name` and
+    `user.email` with the values, verification command, green criterion.
+16. **The document says who wins on contradiction**: the contract on decisions, `STATE.md` on numbers,
+    `AGENTS.md` on routing.
+
+## Delivery
+
+17. The document is delivered **finished**. No "TODO" in the body, no "to be decided" without a line
+    saying who decides and when. What remains open goes in §13, ticked or not — not left half done
+    inside a section.
+18. **The contract is local, not published**: if the project already has a repo, `MASTERHANDOFF.md`
+    must be ignored (`git check-ignore -v MASTERHANDOFF.md`). If it is not, it is forbidden to write
+    it there: first fix the `.gitignore`, then write.
+19. **No pointer to a document that is not published.** Search `§`, `MASTERHANDOFF`, `plan`, `contract`
+    in every project file that will end up in the repo: a `§3.7` in a public `CMakeLists.txt` points
+    to a file the reader does not have, and the reader concludes the repo is incomplete. Citations
+    to the docs of *other* public repos are legitimate and stay. **Protocol files are exempt**:
+    `.gitignore`, `AGENTS.md` and `tools/check_memory.py` name the local documents as their content
+    (ignore rules, routing, verification), not as pointers.
+
+## The adversarial question (phase 7)
+
+Pass the document to a reviewer subagent with exactly this request:
+
+> "You are an expert in the domain of this project. Read the document and tell me in ten seconds:
+> (1) which existing tool makes the pitch false, (2) which technical statement is wrong or
+> unverified, (3) which section is decorative and could disappear. Answer in three lines, no
+> compliments."
+
+Then:
+
+- if it finds an incumbent that already exists: **it goes in the table in §2.1**, and the pitch moves
+  to what is left;
+- if it finds a wrong statement: correct it or downgrade it to "to be confirmed";
+- if it finds a decorative section: remove it.
+
+Iterate **once**. A second round is needed only if the first moved a decision in §3.
+
+If no reviewer is available, ask yourself the three questions in writing in §0 and answer them.
