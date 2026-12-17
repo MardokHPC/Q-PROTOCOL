@@ -8,11 +8,12 @@ warnings only.
 Exit 0 if everything matches, 1 otherwise. Non-blocking checks (missing live state or version file,
 docker not running, folder without git) are WARN.
 
-Usage: python tools/check_memory.py
+Usage: python tools/check_memory.py [--staged]
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import subprocess
@@ -20,7 +21,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DECLARED = ROOT / "PROJECT.json"
 rows = []
 
 
@@ -41,15 +41,70 @@ def git(*args):
     return completed.stdout.strip(), None
 
 
+def read_file(relative, staged, binary=False):
+    """Read a project file from the git index (--staged) or from the working tree."""
+    if not isinstance(relative, str) or not relative:
+        return None
+    if staged:
+        entry, _error = git("--literal-pathspecs", "ls-files", "-s", "--", relative)
+        if not entry:
+            return None
+        mode = entry.split(" ", 1)[0]
+        if mode not in ("100644", "100755"):
+            return None
+        try:
+            completed = subprocess.run(
+                ("git", "show", ":" + relative),
+                cwd=str(ROOT),
+                capture_output=True,
+                timeout=120,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if completed.returncode != 0:
+            return None
+        data = completed.stdout
+        return data if binary else data.decode("utf-8", errors="replace")
+    path = ROOT / relative
+    if not path.is_file():
+        return None
+    try:
+        if binary:
+            return path.read_bytes()
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+
+
 def row(name, expected, found, ok, blocking=True):
     rows.append((name, str(expected), str(found), ok, blocking))
 
 
 def main():
-    if not DECLARED.exists():
-        print("PROJECT.json is missing")
+    parser = argparse.ArgumentParser(description="QMan memory verifier.")
+    parser.add_argument(
+        "--staged",
+        action="store_true",
+        help="verify the git index instead of the working tree",
+    )
+    options = parser.parse_args()
+    staged = options.staged
+
+    if staged:
+        inside, _error = git("rev-parse", "--is-inside-work-tree")
+        if inside != "true":
+            print("--staged needs a git repository")
+            return 1
+        prefix, _error = git("rev-parse", "--show-prefix")
+        if prefix:
+            print("--staged must run from the repository root")
+            return 1
+
+    declared_text = read_file("PROJECT.json", staged)
+    if declared_text is None:
+        print("PROJECT.json is missing from the index" if staged else "PROJECT.json is missing")
         return 1
-    state = json.loads(DECLARED.read_text(encoding="utf-8"))
+    state = json.loads(declared_text)
 
     def field(name, default=None):
         value = state.get(name, default)
@@ -59,9 +114,9 @@ def main():
     declared_version = field("version")
     if declared_version is not None:
         version_file = field("version_file", "VERSION")
-        version_path = ROOT / version_file
-        if version_path.is_file():
-            found_version = version_path.read_text(encoding="utf-8", errors="replace").strip()
+        found_data = read_file(version_file, staged)
+        if found_data is not None:
+            found_version = found_data.strip()
             row(
                 "version (%s)" % version_file,
                 declared_version,
@@ -122,12 +177,13 @@ def main():
     # 3. manifest: number of entries and hashes, only if declared
     entry_count = field("manifest_n")
     if entry_count:
-        manifest_path = ROOT / field("manifest", "MANIFEST.sha256")
-        if not manifest_path.is_file():
-            row("MANIFEST", manifest_path.name, "missing", False)
+        manifest_name = field("manifest", "MANIFEST.sha256")
+        manifest_text = read_file(manifest_name, staged)
+        if manifest_text is None:
+            row("MANIFEST", Path(str(manifest_name)).name, "missing", False)
         else:
             entries = []
-            for line in manifest_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            for line in manifest_text.splitlines():
                 line = line.strip()
                 if not line or line.startswith("#"):
                     continue
@@ -137,10 +193,10 @@ def main():
             row("files in MANIFEST", entry_count, len(entries), str(entry_count) == str(len(entries)))
             wrong = []
             for digest, relative in entries:
-                path = ROOT / relative
-                if not path.is_file():
+                data = read_file(relative, staged, binary=True)
+                if data is None:
                     wrong.append(relative + " (missing)")
-                elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                elif hashlib.sha256(data).hexdigest() != digest:
                     wrong.append(relative)
             row(
                 "MANIFEST hashes",
@@ -172,8 +228,8 @@ def main():
             row("image " + image, field("image_id"), found_image, found_image == str(field("image_id")))
 
     # 5. live state: it exists, and it names the version it claims to describe.
-    #    A timestamp comparison cannot work: the state is written before the commit that
-    #    records it, so every new commit would flip the verdict.
+    #    The live state is a local file (not published): it is read from the working tree even
+    #    with --staged. A missing live state is a WARN, not a failed commit.
     live_state = field("live_state", "HANDOFF.md")
     live_state_path = ROOT / live_state
     if not live_state_path.is_file():
@@ -195,7 +251,7 @@ def main():
     # 5b. operating contract: the file declared in `agents` must exist.
     #     Reported only when missing: a constant OK on a static file is noise.
     agents = field("agents", "AGENTS.md")
-    if not (ROOT / agents).is_file():
+    if read_file(agents, staged) is None:
         row("operating contract (%s)" % agents, "exists", "missing", False, False)
 
     # 6. worktree: informational, exactly one is the norm

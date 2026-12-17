@@ -51,15 +51,26 @@ python QHPC/QMan/install.py <folder> --name <project>
 - **additive**: overwrites nothing that exists; prints what it created and what it skipped;
 - **`.gitignore`**: creates it if missing; if it exists, **appends** the block of local documents
   (`MASTERHANDOFF.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`) without touching the project's rules;
+- **`.gitattributes`**: creates it or appends the hook rule (`tools/hooks/* text eol=lf`), so the hook
+  stays LF across checkouts even with `core.autocrlf=true`;
 - if `AGENTS.md` already exists, the skeleton goes to **`QMAN.md`** and `PROJECT.json` declares it in
   `"agents"`: the project's file is not touched and the operating contract exists anyway;
 - `--dry-run` shows without writing;
-- `--live-state HANDOFF.md` writes the live state at that path and tells the check which file holds it (default `HANDOFF.md`);
+- `--live-state HANDOFF.md` writes the live state at that path: a relative path inside the folder, not
+  a reserved name or under `tools/` or `history/`;
 - `--force` overwrites existing files, and is the only way to do so;
 - `--with-state` also creates `STATE.md`;
 - `--version`, `--branch` so they are not guessed;
-- if the folder is a git repo, it sets `core.hooksPath`; if it is not, it prints the command to run
-  when it becomes one.
+- `--update-tools` needs an existing valid `PROJECT.json`; it copies only `tools/check_memory.py` and
+  `tools/hooks/pre-commit`, updates `.gitattributes` and never touches the other files; use it to
+  update the checker and the hook, not `--force`;
+- if the folder is the root of a git repo, the installer sets `core.hooksPath` (unless another value is
+  already set) and puts the hook in the index with mode 100755; inside a parent repo it leaves the
+  parent alone; if it is not a repo, it prints the command to run when it becomes one. After a clone,
+  rerun `git config core.hooksPath tools/hooks` (config does not travel with the clone; the executable
+  bit does).
+- The hook runs `python tools/check_memory.py --staged` from the repo root on the git index; if no
+  working Python 3 is found (`python3`, `python`, `py -3`) it blocks the commit.
 
 ## The three ways to use it
 
@@ -76,8 +87,7 @@ python QHPC/QMan/install.py <folder> --name <project>
 - **One `tools/check_memory.py` only.** If every project has a modified copy, at the first bug five
   get fixed. The file is copied unchanged; the differences are declared in the JSON.
 - **The template tests itself**: `python QHPC/QMan/selftest.py` mounts its cases in a temporary
-  folder (installation, day zero, additivity, drift, custom live state, dry run) and touches no
-  project. `--keep` leaves the folder to look at.
+  folder and touches no project. `--keep` leaves the folder to look at.
 - If the method changes, change it here and bump the version. No exceptions are appended.
 
 ## What QMan is not

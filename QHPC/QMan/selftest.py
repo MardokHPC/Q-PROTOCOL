@@ -261,6 +261,7 @@ def main():
     #     project uncommittable.
     if not HAS_GIT:
         check("the first commit passes with the hook active", True, "skipped: git not available")
+        check("staged check ignores unstaged drift, working check does not", True, "skipped: git not available")
         check("drift commit blocked by the hook", True, "skipped: git not available")
     else:
         first = base / "project-first-commit"
@@ -301,6 +302,14 @@ def main():
             commit.returncode == 0,
             (commit.stderr or "").strip()[-200:],
         )
+        (first / "VERSION").write_text("8.8.8\n", encoding="utf-8")
+        staged_ok = run(str(first / "tools/check_memory.py"), "--staged", cwd=str(first))
+        working_fail = run(str(first / "tools/check_memory.py"), cwd=str(first))
+        check(
+            "staged check ignores unstaged drift, working check does not",
+            staged_ok.returncode == 0 and working_fail.returncode == 1,
+            "staged=%d working=%d" % (staged_ok.returncode, working_fail.returncode),
+        )
         (first / "VERSION").write_text("9.9.9\n", encoding="utf-8")
         subprocess.run(
             ("git", "-c", "user.email=qman@example.invalid", "-c", "user.name=QMan", "add", "-A"),
@@ -330,6 +339,98 @@ def main():
             blocked.returncode != 0 and "commit blocked" in (blocked.stderr or ""),
             (blocked.stderr or "").strip()[-200:],
         )
+
+    # 12. .gitattributes: hook LF rule appended, existing rules preserved
+    with_attributes = base / "project-attr"
+    with_attributes.mkdir(parents=True)
+    (with_attributes / ".gitattributes").write_text("*.png binary\r\n", encoding="utf-8")
+    result = run(str(INSTALL), str(with_attributes), "--name", "project-attr")
+    attr_text = (with_attributes / ".gitattributes").read_text(encoding="utf-8")
+    check(
+        "gitattributes: existing rules kept, hook LF rule appended",
+        result.returncode == 0
+        and "*.png binary" in attr_text
+        and "tools/hooks/* text eol=lf" in attr_text
+        and attr_text.count("tools/hooks/* text eol=lf") == 1,
+        result.stderr.strip()[:200],
+    )
+
+    # 13. --live-state: traversal and reserved names are refused before writing
+    bad = base / "bad-live-state"
+    parent_escape = run(str(INSTALL), str(bad), "--name", "bad", "--live-state", "../outside.md")
+    reserved = run(str(INSTALL), str(bad), "--name", "bad", "--live-state", "AGENTS.md")
+    check(
+        "live state: traversal and reserved names refused before writing",
+        parent_escape.returncode == 2 and reserved.returncode == 2 and not bad.exists(),
+        (parent_escape.stderr.strip()[-120:] + " | " + reserved.stderr.strip()[-120:]),
+    )
+
+    # 14. a link or junction in a write path is refused (exit 3), nothing is written through it
+    outside = base / "outside"
+    outside.mkdir()
+    linked = base / "project-link"
+    linked.mkdir(parents=True)
+    link = linked / "tools"
+    linked_ok = False
+    if os.name == "nt":
+        made = subprocess.run(
+            ("cmd", "/c", "mklink", "/J", str(link), str(outside)),
+            capture_output=True,
+            timeout=60,
+        )
+        linked_ok = made.returncode == 0
+    else:
+        try:
+            os.symlink(str(outside), str(link), target_is_directory=True)
+            linked_ok = True
+        except OSError:
+            linked_ok = False
+    if linked_ok:
+        result = run(str(INSTALL), str(linked), "--name", "project-link")
+        check(
+            "link or junction in a write path refused (exit 3, nothing written)",
+            result.returncode == 3
+            and not any(outside.iterdir())
+            and not (linked / "AGENTS.md").exists(),
+            result.stderr.strip()[-200:],
+        )
+    else:
+        check(
+            "link or junction in a write path refused (exit 3, nothing written)",
+            True,
+            "skipped: cannot create link",
+        )
+
+    # 15. --update-tools: restores checker and hook (and .gitattributes), leaves the rest
+    up = base / "update-tools"
+    r_init = run(str(INSTALL), str(up), "--name", "update-tools", "--with-state")
+    (up / "tools" / "check_memory.py").write_text("# old checker\n", encoding="utf-8")
+    (up / "tools" / "hooks" / "pre-commit").write_text("# old hook\n", encoding="utf-8")
+    (up / ".gitattributes").unlink()
+    before_agents = (up / "AGENTS.md").read_bytes()
+    before_state = (up / "STATE.md").read_bytes()
+    before_project = (up / "PROJECT.json").read_bytes()
+    r_up = run(str(INSTALL), str(up), "--update-tools")
+    check(
+        "--update-tools restores checker and hook and .gitattributes only",
+        r_init.returncode == 0
+        and r_up.returncode == 0
+        and "QMan - verify" in (up / "tools/check_memory.py").read_text(encoding="utf-8")
+        and "pre-commit:" in (up / "tools/hooks/pre-commit").read_text(encoding="utf-8")
+        and (up / ".gitattributes").is_file()
+        and "tools/hooks/* text eol=lf" in (up / ".gitattributes").read_text(encoding="utf-8")
+        and (up / "AGENTS.md").read_bytes() == before_agents
+        and (up / "STATE.md").read_bytes() == before_state
+        and (up / "PROJECT.json").read_bytes() == before_project,
+        r_up.stderr.strip()[-200:],
+    )
+    up_missing = base / "update-tools-missing"
+    r_missing = run(str(INSTALL), str(up_missing), "--update-tools")
+    check(
+        "--update-tools without PROJECT.json refused, no writes",
+        r_missing.returncode == 2 and not up_missing.exists(),
+        r_missing.stderr.strip()[:200],
+    )
 
     width = max(len(name) for name, _, _ in results) + 2
     failed = 0
