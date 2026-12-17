@@ -23,8 +23,16 @@ from pathlib import Path
 # Documents that stay on the machine and must never be tracked.
 LOCAL = ["HPChandoff.md", "HANDOFF.md", "*_REVIEW.md", "PLAN_*.md"]
 
-# Things that must not appear in a tracked file.
-PERSONAL = [r"@gmail\.com", r"@hotmail\.", r"@outlook\.", r"C:[\\/]Users[\\/]", r"/home/"]
+# Things that must not appear in a tracked file. Built from fragments so this
+# source does not match the patterns it searches for.
+PERSONAL = [
+    "@" + "gmail" + r"\.com",
+    "@" + "hotmail" + r"\.",
+    "@" + "outlook" + r"\.",
+    "C:" + r"[\\/]" + "Users" + r"[\\/]",
+    "/" + "home" + "/",
+    "/" + "Users" + "/",
+]
 
 EXTENSIONS = {
     ".md", ".txt", ".py", ".cpp", ".hpp", ".h", ".cu", ".cuh", ".yml", ".yaml",
@@ -125,10 +133,13 @@ def check_local(folder, files):
     live_state = live.replace("\\", "/") if isinstance(live, str) else None
     tracked_local = []
     for f in files:
-        name = Path(f).name
-        if any(fnmatch.fnmatch(name, pattern) for pattern in LOCAL) or (
-            live_state and f.replace("\\", "/") == live_state
-        ):
+        normalized = f.replace("\\", "/")
+        name = normalized.rsplit("/", 1)[-1]
+        # Local documents live at the repository root; skeleton templates keep their names.
+        is_local_name = "/" not in normalized and any(
+            fnmatch.fnmatch(name, pattern) for pattern in LOCAL
+        )
+        if is_local_name or (live_state and normalized == live_state):
             tracked_local.append(f)
     record(
         "local documents outside git",
