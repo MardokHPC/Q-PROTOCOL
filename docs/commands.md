@@ -1,0 +1,179 @@
+# qp commands
+
+This page lists the real commands, options and exit codes of `install_qp.py` and `qp` in this checkout. All commands operate on local files and git; none uses the network.
+
+## Installing qp
+
+```bash
+python install_qp.py [--bin-dir DIR] [--data-dir DIR] [--home DIR] [--no-agent-rules] [--rules-only]
+```
+
+| Option | Meaning |
+|---|---|
+| `--bin-dir DIR` | Launcher directory (default: `~/.local/bin`). Writes `qp`, and `qp.cmd` as well on Windows. The launcher embeds the absolute path of `qp.pyz`; a foreign file without the qp launcher marker is refused. |
+| `--data-dir DIR` | Directory for the zipped application `qp.pyz`. Default on Windows: `%LOCALAPPDATA%/qp` (fallback `~/AppData/Local/qp`); elsewhere: `$XDG_DATA_HOME/qp` (fallback `~/.local/share/qp`). |
+| `--home DIR` | Home directory whose user agent configs are updated (default: current user home). |
+| `--no-agent-rules` | Do not write the Q-PROTOCOL auto-discovery rule to agent configs. |
+| `--rules-only` | Write only the auto-discovery rule and skip the qp install. Combined with `--no-agent-rules` it does nothing and exits 0. |
+
+The installer builds the zipapp and launchers with the standard library only; no network and no package manager. If the launcher directory is not on `PATH`, it prints the commands to add it for cmd, PowerShell, Git Bash or POSIX shells. Exit code: `0` success, `2` install/IO error.
+
+By default it writes a marked block (`<!-- qp:auto-discovery:begin -->` ... `<!-- qp:auto-discovery:end -->`) to the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`). The write is additive and idempotent; in the Cursor file a foreign file without the qp marker is skipped. To remove the rule, delete the marked block from those files. With `--no-agent-rules` (or without the rule), the manual entry ritual is `qp verify`, then open `QAGENTS.md`.
+
+`uv tool install .` and `pipx install .` are also supported from the checkout; they may require network access for the build backend. The command is `qp` either way.
+
+## Global options
+
+| Command | Behavior |
+|---|---|
+| `qp --version` | Prints `qp 0.1.0` and exits 0. |
+| `qp --help`, `qp -h` | Prints help and exits 0. |
+| `qp help` | Prints help and exits 0. |
+| `qp` with no command | Prints help to stderr and exits 2. |
+
+## Exit codes
+
+| Command | 0 | 1 | 2 |
+|---|---|---|---|
+| `qp check` | consistent | violation | configuration error or missing layer |
+| `qp verify` | layer, ignore, hook and state OK | one or more problems (violation or broken setup) | missing layer/configuration error (or the state check alone returns 2) |
+| `qp status` | layer present | - | layer absent or unreadable mapping |
+| `qp init`, `qp add` | written, dry-run plan, or cancelled interactively | - | refusal or error (unknown family/extension, incompatible extension, foreign file, different family already installed, no TTY menu without family, invalid/EOF menu input, legacy repo-mode refusal) |
+| `qp uninstall` | removed (or nothing owned left) | cancelled at the prompt, or write/restore error | missing layer, or refusal without a TTY and without `--force` |
+| `qp restore` | restored or nothing to restore | write error | missing layer or unreadable mapping |
+| `qp prompt` | prompt printed | - | unknown family |
+| `qp hook pre-commit` | check passed or worktree has no layer (skipped) | check failed or layer configuration broken | unknown hook name |
+| `python tests/qp_selftest.py` | every check passes | self-test failure (or git not found) | - |
+
+## init
+
+```bash
+qp init [family] [--name NAME] [--dry-run] [--interactive | -i]
+```
+
+Creates or repairs the local protocol layer in the current worktree. It writes no tracked file and makes no commit.
+
+| Argument / option | Meaning |
+|---|---|
+| `family` | `qdev`, `qhpc` or `qmath` (case-insensitive). Unknown family exits 2. Omitting it in a terminal opens the interactive menu; omitting it without a TTY exits 2 with a message. |
+| `--name NAME` | Project name stored in `QPROJECT.json` (default: repository folder name). |
+| `--dry-run` | Prints the plan (`would create`, `would keep`, `would write`) and writes nothing. In interactive mode with selected extensions it adds `dry-run: would add after init: ...`. |
+| `--interactive`, `-i` | Forces the interactive family and sub-protocol menu and reads stdin, even when a script/non-TTY is attached or when a family argument was given. |
+
+Behavior:
+
+- Writes the family base files, the per-worktree mapping, the exclude block, the mirror and the chained hooks; details are in [local-layer.md](local-layer.md).
+- Re-running the same family keeps existing layer files (restoring missing ones from the mirror when available), re-chains hooks and repairs the exclude block. Existing foreign files are never overwritten: the layer resolves a new `Q`-prefixed name.
+- A layer already installed for a different family is refused with exit 2 ("one memory core per repository"). Interactive mode prints `one memory core per clone; to change family run: qp uninstall --force` and goes straight to the extension menu for the installed family when no family was passed.
+- Refuses legacy repo-mode checkouts (tracked `PROJECT.json` / `tools/check_memory.py`, or `core.hooksPath` pointing at `tools/hooks`) with exit 2; no automatic migration.
+- Exit 0 on success, dry-run or interactive cancel (`x` prints `cancelled; nothing written`); exit 2 on errors, EOF or invalid input after repeated attempts.
+
+### Interactive menu
+
+In a terminal, `qp init` with no family (or `qp init --interactive`) first shows the family menu:
+
+```text
+  1  qdev  general software repositories (QBoy + MrNavigator)
+  2  qhpc  GPU / HPC repositories (QMan + MrContract)
+  3  qmath mathematical and theoretical research repositories (Qdinger + OpenAimer)
+  x  cancel
+```
+
+It accepts `1`-`3`, a family name, or `x` / `quit` / `exit` to cancel. Then it shows the compatible sub-protocols, numbered in the order shown for that family:
+
+- QDev and QHPC: `1 qdebug`, `2 qmeasure`, `3 qbench`.
+- QMath: `1 qdebug`, `2 qbench`. QMeasure is not listed because it is not compatible with QMath (Qdinger validates its own `QSTATE.md` rows); the menu prints a note saying so, and `qp add qmeasure` is refused with exit 2. Thus for QMath `2` means `qbench`.
+
+The sub-protocol menu accepts comma- or space-separated lists of numbers or extension names (for example `1,3`), `q` (also `a`, `all`) to install all compatible extensions, `0` (also `n`, `none`, `-`) for none, and `x` (also `quit`, `exit`) to cancel. Duplicates are ignored and extensions are installed in menu order. When re-running `qp init --interactive` on an existing layer, already installed extensions are marked `[installed]`; choosing them again is skipped. An existing layer shows `qp init: layer already installed — family ...` and the `qp uninstall --force` hint for changing family.
+
+## add
+
+```bash
+qp add extension [--dry-run]
+```
+
+Adds a protocol extension to the existing core layer: `qdebug`, `qmeasure` or `qbench`.
+
+- Unknown extension or unknown repository exits 2.
+- Requires an installed core layer; QMeasure requires QDev or QHPC and is refused on QMath with exit 2 (`requires a QBoy-1 or QMan-1 core; Qdinger-1 is out of scope`).
+- Resolves free `Q`-prefixed names, updates the mapping, exclude block and mirror, and prints what it created or skipped.
+- `--dry-run` prints `would create`, `would keep` and `would write` without writing.
+- Already installed with nothing to change prints `already installed; skipped` and exits 0.
+- A foreign file at a mapped destination is refused with exit 2 and nothing is written.
+
+## check
+
+```bash
+qp check [--staged]
+```
+
+Validates the declared state and layer guards. Without `--staged`, project facts are read from the working tree. With `--staged`, project facts come from the git index while layer declarations stay in the working tree; this is what the pre-commit hook runs. It also runs the checks of every installed extension (QDebug, QMeasure, QBench).
+
+Exit codes: `0` consistent, `1` one or more `FAIL` rows (for example a version mismatch, a wrong branch or a tracked/staged layer path), `2` configuration error or missing layer (no mapping, unsupported family/protocol, invalid JSON, missing `QPROJECT.json`, invalid declared path). Checks validate files, declarations, hashes of declared manifests and optional declared Docker image metadata; they never run your tests or benchmarks.
+
+## verify
+
+```bash
+qp verify
+```
+
+Checks installation integrity in four groups and prints one line per group:
+
+- `layer`: mapping family/protocol match, base files present, required markers, extension completeness and compatibility.
+- `ignore/leak`: the exclude block exists and contains every mapped pattern, git reports every mapped path as ignored, and no mapped path is tracked or staged.
+- `hook`: local `core.hooksPath` points at `<git-common-dir>/qprotocol/hooks`, all 16 wrappers exist with their markers and executable bit (POSIX), and the delegate setup is recorded.
+- `state`: runs `qp check` on the working tree.
+
+It refreshes the mirror after checking. Exit codes: `0` when all four groups are OK, `1` when there are problems, `2` when the layer mapping is missing/unusable or the state check alone returns 2 with no layer/ignore/hook problems. When `core.hooksPath` was overwritten by another tool, the hook group fails; rerun `qp init <family>`.
+
+## status
+
+```bash
+qp status
+```
+
+Read-only summary of the local layer: family, protocol, project name, installed extensions, worktree path, resolved logical-name mapping, contract file present or missing (the contract is optional and not required by `verify`), and mirror path. Exit `0` when the layer is present, `2` when absent or the mapping cannot be read.
+
+## uninstall
+
+```bash
+qp uninstall [--force]
+```
+
+Removes this worktree's layer. Without `--force` it requires a terminal: it lists layer files and asks `Remove the qp layer from <folder>? [y/N]`; anything other than `y`/`yes` cancels with exit 1. With no TTY it refuses without removing anything and exits 2; `--force` removes without a TTY confirmation.
+
+It removes only owned layer files and mapped directories (for QBench, JSON files declaring `QBench-1`), the per-worktree mapping and the mirror. Foreign files and a handoff contract without the protocol marker are kept and reported. While another installed worktree shares the repository, shared exclude patterns and the hook setup stay; when the last layer leaves, the qp exclude block is cleared, `core.hooksPath` is restored to its previous local value or unset, and shared qp hook/config files are removed.
+
+To change family in a worktree: `qp uninstall --force`, then `qp init <new family>`.
+
+## restore
+
+```bash
+qp restore
+```
+
+Copies missing mapped layer files (including mapped directory files) from `<gitdir>/qprotocol/layer/` back into the working tree, for example after `git clean -fdx` or `git clean -fdX`. Existing files are never overwritten. Prints each restored file and a summary, or `nothing to restore`. Exit `0` on success (even with nothing to restore), `1` if writing a restored file fails, `2` if the layer mapping is missing or unreadable.
+
+## hook
+
+```bash
+qp hook pre-commit
+```
+
+Internal entry point invoked by the generated `pre-commit` chain wrapper; the only accepted hook name is `pre-commit` (any other exits 2). It finds the repository, skips with exit 0 when this worktree has no qp layer, blocks with exit 1 when the layer mapping is broken, and otherwise runs `qp check --staged`: exit 0 passes, a violation or configuration error blocks the commit with exit 1.
+
+## prompt
+
+```bash
+qp prompt family
+```
+
+Prints the family contract prompt to stdout (`family`: `qdev`, `qhpc` or `qmath`; unknown family exits 2). The prompt tells the contract author to read the family spec, write only the family handoff contract, report the path and the heaviest decisions and wait for the explicit go; after the go the main session runs `qp verify`. The command reads bundled data and does not require a repository.
+
+## Self-test
+
+```bash
+python tests/qp_selftest.py
+```
+
+Runs the full self-test against temporary repositories and temporary installer folders; exit `0` when every check passes, `1` otherwise (including when `git` is not found). It takes about 2 minutes on Windows.

@@ -1,60 +1,135 @@
 # Q-PROTOCOL
 
-Q-PROTOCOL is the public source repository of `qp` and of the protocols it executes (QDev, QHPC, QMath, and the extensions QDebug, QMeasure, QBench). It is not itself an installation of a protocol: cloning this repository installs nothing in it and no protocol layer is tracked here.
+Q-PROTOCOL is a local work protocol for coding agents: a written contract before code, a commit gate at commit time, and a private layer that never enters git. For developers working on repositories with coding agents.
 
-## The stealth model
+> **Your agent is a smooth-talking corpo liar. Arm your Git to shoot down the BS. No proof, no commit.**
 
-`qp` is installed once per user or machine from a Q-PROTOCOL checkout:
+<img src="assets/badges/python-3-8-plus.svg" alt="Python 3.8+"> <img src="assets/badges/dependencies-0.svg" alt="dependencies 0"> <img src="assets/badges/no-network-in-checks.svg" alt="no network in checks"> <img src="assets/badges/mit.svg" alt="MIT"> <img src="assets/badges/version-0-1-0.svg" alt="version 0.1.0">
+
+<img src="assets/hero/hero.gif" width="880" alt="Terminal recording of qp init, qp verify and git status in a temporary repository, showing the Q-prefixed protocol files staying out of git.">
+
+*Recording in a temporary repository: `qp init qdev`, `qp verify` and `git status` show the local layer ignored and the tracked tree clean.*
+
+## Quickstart
 
 ```bash
+git clone https://github.com/MardokHPC/Q-PROTOCOL.git
+cd Q-PROTOCOL
 python install_qp.py
 qp --version
 ```
 
-It requires no package manager and no PyPI; it writes nothing until it is invoked in a repository.
-With `uv` or `pipx` instead, run `uv tool install .` or `pipx install .` from the checkout; the
-command is `qp` either way.
+Then, inside your project's git repository (for a new project: `git init -b main`, then set the local git identity with `git config user.name` and `git config user.email`):
 
-The installer also writes the **Q-PROTOCOL auto-discovery rule** to the user configs of OpenCode
-(`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor
-(`~/.cursor/rules/q-protocol-auto-discovery.mdc`): a marked block that tells the agent to read
-`QAGENTS.md` when it exists at the repository root. It is additive and idempotent;
-`--no-agent-rules` skips it and `--rules-only` applies only the rules.
+```bash
+qp init qdev            # or omit the family in a terminal for the interactive menu
+qp prompt qdev          # paste the printed prompt into your agent
+# after your go:
+qp verify
+```
 
-In a clone, `qp init qdev|qhpc|qmath` creates a local, private layer in the working tree with Q-prefixed files: the working contract `QAGENTS.md`, the declaration `QPROJECT.json`, the live state `QHANDOFF.md` and `QVERSION` only when the project has no tracked `VERSION` (QMath also installs its registries `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`). Run `qp init` with no family in a terminal to pick interactively: it shows `1 qdev`, `2 qhpc`, `3 qmath`, then the compatible sub-protocols (`1 qdebug`, `2 qmeasure`, `3 qbench`; `q` installs all compatible, `0` none, `x` cancels; comma-separated numbers work). Passing the family skips the menu; agents and scripts should pass it (`--interactive` forces the menu). The contract author writes the family contract (`QDEVhandoff.md`, `QHPChandoff.md` or `QMATHhandoff.md`), and `QSTATE.md` is not created by init: it appears with the first measurement. The layer is excluded from git through a marked block in `<git-common-dir>/info/exclude`, the file-name mapping is stored per worktree, and the hook lives in `<git-common-dir>/qprotocol/hooks` with an absolute local `core.hooksPath`.
+The contract author writes the family contract and stops. After your go the main session runs `qp verify`, opens `QAGENTS.md`, and commits are normal project commits made through the pre-commit hook.
 
-Nothing enters git: no protocol file is tracked or committed, the repository keeps only the project's files, and the layer is not repo memory and gives no guarantee to collaborators or other clones. A pre-commit hook runs `qp check --staged` and blocks a commit that violates the declared state; bypassing it is a local choice. `qp verify` checks the installation, and `qp status`, `qp restore` and `qp uninstall` maintain or remove the layer.
+- **Windows:** the launcher is written to `~/.local/bin` as `qp.cmd`; add that folder to your `PATH`.
+- **Auto-discovery:** `install_qp.py` writes the rule by default to the OpenCode, Claude Code and Cursor user configs as a marked block (`<!-- qp:auto-discovery:begin -->` ... `<!-- qp:auto-discovery:end -->`). `--no-agent-rules` skips it; `--rules-only` applies only the rule; to remove it, delete the marked block.
+- **Other installers:** `uv tool install .` and `pipx install .` work from this checkout, but may need network access for the build backend. "No network" applies to `install_qp.py` and the checks.
 
-Existing hooks are chained, never disabled: `qp init` proxies every standard Git hook to what Git would run without qp, runs its own staged check after the delegate `pre-commit` succeeds, and `qp uninstall` restores the previous setup. If another tool overwrites `core.hooksPath`, `qp verify` reports the failure and rerunning `qp init <family>` re-chains.
+## Why it exists
+
+| Agent failure mode | What Q-PROTOCOL adds |
+|---|---|
+| Skips verification and reports success | `qp verify` and `qp check` validate the installation and the declared state; failures return a non-zero exit code |
+| Starts coding with no contract | `qp prompt <family>` gives the contract author prompt; the contract is written before code and checked after your go |
+| No local gate at commit time | A chained pre-commit hook runs `qp check --staged` and blocks a violating commit |
+| Protocol files end up in a commit | The layer is ignored through `<git-common-dir>/info/exclude`; the check reports any tracked or staged layer path |
+
+## What it is / What it is not
+
+| What it is | What it is not |
+|---|---|
+| A local work protocol for repositories maintained with coding agents | Repo memory |
+| A written contract before code, authored by the family's contract author | A team policy |
+| A local layer in ignored Q-prefixed files, private to one clone or linked worktree | A CI gate |
+| A chained pre-commit hook running `qp check --staged` | A ledger or receipts of commits and decisions |
+| Verification commands for the declared state | A multi-user guarantee |
+| A tool that reports honest failures instead of narrating success | Non-bypassable: `git commit --no-verify` is a local choice |
+
+## The local layer
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/local-layer-dark.svg">
+  <img src="assets/diagrams/local-layer-light.svg" width="880" alt="Repository working tree with tracked project files and a dashed, ignored local layer of Q-prefixed files; index and commit contain no Q files; info/exclude ignores the layer; hooks run the delegate then qp check --staged before commit; a mirror restores the layer; three family cards QDev, QHPC and QMath.">
+</picture>
+
+Tracked project files live in the repository, while the Q-prefixed protocol files form the local layer, ignored through `<git-common-dir>/info/exclude`; the index and every commit contain no Q files.
+Hooks in `<git-common-dir>/qprotocol/hooks` run the recorded delegate first and then `qp check --staged` before a commit, and a mirror in `<gitdir>/qprotocol/layer/` is what `qp restore` uses.
+QDev, QHPC and QMath are three separate families, each with its own memory core, contract author and contract file.
 
 ## Three doors: pick one family
 
-| type of repository | family: core + contract author | Q contract file | start here |
+| Type of repository | Family: core + contract author | Q contract file | Start here |
 |---|---|---|---|
 | general software | QDev: QBoy + MrNavigator | `QDEVhandoff.md` | [QDev/README.md](QDev/README.md) |
 | GPU / HPC software | QHPC: QMan + MrContract | `QHPChandoff.md` | [QHPC/README.md](QHPC/README.md) |
 | mathematical and theoretical research | QMath: Qdinger + OpenAimer | `QMATHhandoff.md` | [QMath/README.md](QMath/README.md) |
 
-Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then paste the contract prompt into your agent. For a new project run `git init -b main` and set the local git identity before `qp init`; on an existing clone go straight to `qp init`. The contract author writes only the contract file and stops; after the user's go the main session runs `qp verify`, and commits are the project's own, made through the pre-commit hook when there is something to commit (never a protocol commit).
-
-## Why the Q prefix
-
-Every file of the local layer starts with `Q`: `QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, `QDEVhandoff.md` / `QHPChandoff.md` / `QMATHhandoff.md`, `QVERSION` (only when the project has no tracked `VERSION`), `QSTATE.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`, `QBUGS.md`, `QMEASURE.json`, `Qbench/...`. The prefix avoids clashes with files a project already has (for example its own `VERSION`, its own bug list or state notes), which are never touched or renamed, and with future upstream files. A taken name gets another `Q`, and the resolved mapping is recorded per worktree; ownership is validated by the protocol marker, not by the name.
+Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then paste the contract prompt into your agent. Pick one family per repository; one memory core per layer.
 
 ## Extensions after the core
 
 Installed only after a core exists, on request with `qp add qdebug|qmeasure|qbench [--dry-run]`:
 
-| extension | role | local files | compatible cores |
+| Extension | Role | Local files | Compatible cores |
 |---|---|---|---|
 | [QDebug](QDebug/README.md) | defect cycle | `QBUGS.md` | QDev, QHPC, QMath |
-| [QMeasure](QMeasure/README.md) | measurement provenance | `QMEASURE.json` (validates `QSTATE.md` rows) | QDev, QHPC (not QMath) |
-| [QBench](QBench/README.md) | local benchmark declaration and coherence check | `Qbench/qbench.json`, `Qbench/<id>/{baseline,candidate,comparison}.json` | QDev, QHPC, QMath |
+| [QMeasure](QMeasure/README.md) | measurement provenance | `QMEASURE.json` | QDev, QHPC (not QMath) |
+| [QBench](QBench/README.md) | local benchmark declaration and coherence check | `Qbench/qbench.json`, `Qbench/<id>/` | QDev, QHPC, QMath |
 
-`qp` enforces compatibility and executes every installed extension check in `qp check`.
+`qp` enforces compatibility; QMeasure is refused on QMath because Qdinger validates its own `QSTATE.md` rows. Every installed extension check runs in `qp check`.
 
-## Requirements and licence
+## Lifecycle
 
-Python 3.8+ standard library and git. No network, no package manager, no third-party dependency; checks never run your tests or benchmarks.
+```mermaid
+flowchart LR
+  init["qp init (qdev | qhpc | qmath)"] --> verify["qp verify"]
+  verify --> check["qp check --staged"]
+  check -->|"ok"| commit["git commit (pre-commit hook)"]
+  check -->|"violation"| blocked["commit blocked"]
+  commit -->|"next change"| check
+```
 
-Licence: MIT (`LICENSE`).
+## Auto-discovery and manual entry
+
+`install_qp.py` adds an additive, idempotent rule to the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`): if `QAGENTS.md` exists at the repository root, the agent reads it before touching a file. `--no-agent-rules` skips the write; delete the marked block to remove it. Without the rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+
+## The commit gate
+
+<img src="assets/hero/gate.gif" width="880" alt="Terminal recording of a git commit blocked by the pre-commit hook running qp check --staged, then passing after the declared state is fixed.">
+
+*Recording of the hook gate: a commit that violates the declared state is blocked by `qp check --staged`; after the state is fixed the commit passes, with existing hooks chained first.*
+
+## Proof
+
+```bash
+python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; about 2 minutes on Windows
+```
+
+`qp check` and `qp verify` exit `0` when consistent, `1` on a violation, and `2` on a configuration error or a missing layer. `qp status` exits `0` when the layer is present and `2` when absent. The checks validate declarations, ignore/hook integrity and the declared state; they never run your tests or benchmarks.
+
+## Honest limits
+
+- The layer is per clone or linked worktree and is not shared with collaborators or other clones.
+- `git clean -fdx` and `git clean -fdX` remove ignored files, including the layer; a mirror under `<gitdir>/qprotocol/layer/` keeps a copy, and `qp restore` brings missing layer files back.
+- `--no-verify` is a local choice and is not recorded anywhere.
+- If another tool overwrites `core.hooksPath`, `qp verify` fails; rerun `qp init <family>` to re-chain.
+- One memory core per layer; `qp init` refuses a different family until the layer is removed.
+- QMeasure is not compatible with QMath.
+- To change family, remove the layer with `qp uninstall --force`, then run `qp init <new family>`.
+- `qp uninstall` does not remove a handoff contract that lacks the protocol marker.
+- The self-test takes about 2 minutes on Windows.
+
+## Requirements, license and docs
+
+Python 3.8+ standard library and git; no network and no third-party dependencies; the checks never run your tests or benchmarks. License: MIT ([LICENSE](LICENSE)).
+
+Docs map: [Local layer model](docs/local-layer.md) and [Commands](docs/commands.md); family landings [QDev](QDev/README.md), [QHPC](QHPC/README.md), [QMath](QMath/README.md); extensions [QDebug](QDebug/README.md), [QMeasure](QMeasure/README.md), [QBench](QBench/README.md).

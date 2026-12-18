@@ -62,3 +62,7 @@ qp prompt qhpc            # print the contract prompt
 ```
 
 The hook lives in `<git-common-dir>/qprotocol/hooks` with an absolute local `core.hooksPath`; if another tool overwrites that configuration, `qp verify` reports the failure and rerunning `qp init qhpc` re-chains. `git clean -fdx` / `-fdX` deletes ignored files, including the layer; `qp restore` brings it back from the mirror in `<gitdir>/qprotocol/layer/`. `qp uninstall` removes only this worktree's layer, leaves shared ignore and hook entries while another installed worktree exists, and restores the previous hooks setup when the last layer leaves.
+
+Docs: [Local layer](../docs/local-layer.md) and [Commands](../docs/commands.md).
+
+To change family, remove this worktree's layer with `qp uninstall --force`, then run `qp init <new family>`.
