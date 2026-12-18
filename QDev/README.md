@@ -31,7 +31,7 @@ Read the QDev family spec at <Q-PROTOCOL>/QDev/MrNavigator/MrNavigator.md (read-
 
 ## Entry ritual
 
-`QAGENTS.md` is not read automatically by agent frameworks. The entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+`QAGENTS.md` is local and is not auto-read by frameworks unless the global Q-PROTOCOL auto-discovery rule is installed: `install_qp.py` adds it to the OpenCode, Claude Code and Cursor user configs (`--no-agent-rules` skips it). Without that rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
 
 ## Existing repository
 

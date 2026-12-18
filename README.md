@@ -12,6 +12,14 @@ qp --version
 ```
 
 It requires no package manager and no PyPI; it writes nothing until it is invoked in a repository.
+With `uv` or `pipx` instead, run `uv tool install .` or `pipx install .` from the checkout; the
+command is `qp` either way.
+
+The installer also writes the **Q-PROTOCOL auto-discovery rule** to the user configs of OpenCode
+(`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor
+(`~/.cursor/rules/q-protocol-auto-discovery.mdc`): a marked block that tells the agent to read
+`QAGENTS.md` when it exists at the repository root. It is additive and idempotent;
+`--no-agent-rules` skips it and `--rules-only` applies only the rules.
 
 In a clone, `qp init qdev|qhpc|qmath` creates a local, private layer in the working tree with Q-prefixed files: the working contract `QAGENTS.md`, the declaration `QPROJECT.json`, the live state `QHANDOFF.md` and `QVERSION` only when the project has no tracked `VERSION` (QMath also installs its registries `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`). The contract author writes the family contract (`QDEVhandoff.md`, `QHPChandoff.md` or `QMATHhandoff.md`), and `QSTATE.md` is not created by init: it appears with the first measurement. The layer is excluded from git through a marked block in `<git-common-dir>/info/exclude`, the file-name mapping is stored per worktree, and the hook lives in `<git-common-dir>/qprotocol/hooks` with an absolute local `core.hooksPath`.
 

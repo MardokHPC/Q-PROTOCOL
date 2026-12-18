@@ -119,8 +119,10 @@ qp init qmath [--name <project>] [--dry-run]
   Shared exclude entries and the hook stay while another installed worktree exists; when the
   last layer leaves, the previous local `core.hooksPath` value is restored (or unset). `qp prompt
   qmath` prints the contract prompt for the family.
-- **Entry ritual.** `QAGENTS.md` is not auto-read by agent frameworks: run `qp verify` and open
-  `QAGENTS.md` at the start of a session; prompts and the family landing say so.
+- **Entry ritual.** `QAGENTS.md` is local; agents read it automatically when the global Q-PROTOCOL
+  auto-discovery rule is installed (`install_qp.py` wires OpenCode, Claude Code and Cursor). Without
+  that rule, run `qp verify` and open `QAGENTS.md` at the start of a session; prompts and the family
+  landing say so.
 
 ## The three ways to use it
 

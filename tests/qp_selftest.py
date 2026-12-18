@@ -1499,11 +1499,17 @@ def test_install_and_launchers():
         "install_qp --help",
         result.returncode == 0
         and "--bin-dir" in result.stdout
-        and "--data-dir" in result.stdout,
+        and "--data-dir" in result.stdout
+        and "--no-agent-rules" in result.stdout
+        and "--rules-only" in result.stdout,
         result.stdout[:200],
     )
     bin_dir = BASE / "inst-bin"
     data_dir = BASE / "inst-data"
+    fake_home = BASE / "fake-home"
+    opencode_agents = fake_home / ".config" / "opencode" / "AGENTS.md"
+    opencode_agents.parent.mkdir(parents=True, exist_ok=True)
+    opencode_agents.write_bytes(b"# Existing OpenCode rule\nkeep this line\n")
     first = subprocess.run(
         [
             PY,
@@ -1512,6 +1518,8 @@ def test_install_and_launchers():
             str(bin_dir),
             "--data-dir",
             str(data_dir),
+            "--home",
+            str(fake_home),
         ],
         cwd=str(BASE),
         env=_env(),
@@ -1530,6 +1538,24 @@ def test_install_and_launchers():
         and posix_launcher.is_file()
         and (os.name != "nt" or cmd_launcher.is_file())
         and "PATH" in first.stdout,
+        first.stdout + first.stderr,
+    )
+    claude_memory = fake_home / ".claude" / "CLAUDE.md"
+    cursor_rule = fake_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc"
+    oc_text = opencode_agents.read_text(encoding="utf-8")
+    check(
+        "install_qp writes Q-PROTOCOL auto-discovery rules",
+        first.returncode == 0
+        and "keep this line" in oc_text
+        and oc_text.count("Q-PROTOCOL (auto-discovery)") == 1
+        and "If `QAGENTS.md` exists at the repository root" in oc_text
+        and "session protocol, routing, and verification rules" in oc_text
+        and claude_memory.is_file()
+        and "Q-PROTOCOL (auto-discovery)" in claude_memory.read_text(encoding="utf-8")
+        and "QAGENTS.md" in claude_memory.read_text(encoding="utf-8")
+        and cursor_rule.is_file()
+        and "alwaysApply: true" in cursor_rule.read_text(encoding="utf-8")
+        and "Q-PROTOCOL (auto-discovery)" in cursor_rule.read_text(encoding="utf-8"),
         first.stdout + first.stderr,
     )
     check(
@@ -1583,6 +1609,9 @@ def test_install_and_launchers():
     pyz_bytes = pyz.read_bytes()
     launcher_bytes = posix_launcher.read_bytes()
     cmd_bytes = cmd_launcher.read_bytes() if cmd_launcher.is_file() else None
+    oc_bytes = opencode_agents.read_bytes()
+    claude_bytes = claude_memory.read_bytes()
+    cursor_bytes = cursor_rule.read_bytes()
     second = subprocess.run(
         [
             PY,
@@ -1591,6 +1620,8 @@ def test_install_and_launchers():
             str(bin_dir),
             "--data-dir",
             str(data_dir),
+            "--home",
+            str(fake_home),
         ],
         cwd=str(BASE),
         env=_env(),
@@ -1605,8 +1636,37 @@ def test_install_and_launchers():
         and pyz.read_bytes() == pyz_bytes
         and posix_launcher.read_bytes() == launcher_bytes
         and (cmd_bytes is None or cmd_launcher.read_bytes() == cmd_bytes)
+        and opencode_agents.read_bytes() == oc_bytes
+        and claude_memory.read_bytes() == claude_bytes
+        and cursor_rule.read_bytes() == cursor_bytes
+        and opencode_agents.read_text(encoding="utf-8").count("Q-PROTOCOL (auto-discovery)") == 1
         and "up to date" in second.stdout,
         second.stdout + second.stderr,
+    )
+    rules_home = BASE / "rules-only-home"
+    rules_only = subprocess.run(
+        [
+            PY,
+            str(REPO / "install_qp.py"),
+            "--rules-only",
+            "--home",
+            str(rules_home),
+        ],
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    check(
+        "install_qp --rules-only writes only agent rules",
+        rules_only.returncode == 0
+        and (rules_home / ".config" / "opencode" / "AGENTS.md").is_file()
+        and (rules_home / ".claude" / "CLAUDE.md").is_file()
+        and (rules_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc").is_file()
+        and not (BASE / "inst-rules-only").exists(),
+        rules_only.stdout + rules_only.stderr,
     )
 
     repo_zip = make_repo("project-zipapp")

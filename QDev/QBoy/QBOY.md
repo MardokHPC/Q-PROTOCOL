@@ -58,8 +58,9 @@ layer is kept in `<gitdir>/qprotocol/layer/`; `qp restore` restores the layer af
 duplicate it and does not write it — the contract author (MrNavigator) writes only that single file
 and never runs git — but it is the first pointer in the routing and in the session protocol. On
 contradiction it wins on decisions; numbers stay with `QSTATE.md`; `QAGENTS.md` wins on routing.
-`QAGENTS.md` is not auto-read by every framework: the entry ritual is running `qp verify` and
-opening `QAGENTS.md`.
+`QAGENTS.md` is local; agents read it automatically when the global Q-PROTOCOL auto-discovery rule is
+installed (`install_qp.py` wires OpenCode, Claude Code and Cursor); otherwise the entry ritual is
+running `qp verify` and opening `QAGENTS.md`.
 
 ## How to install
 

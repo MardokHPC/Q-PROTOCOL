@@ -3,8 +3,9 @@
 
 > Operating contract of the project: read at the start of every session. It does not say *what* we
 > build (if needed, `{{CONTRACT}}` does): it says **where the truth lives**, **how we work** and
-> **what must not be touched**. Protocol: **Qdinger-1**. QAGENTS.md is local and is not auto-loaded:
-> the entry ritual is `qp verify` then opening this file.
+> **what must not be touched**. Protocol: **Qdinger-1**. QAGENTS.md is local; agents read it
+> automatically when the global Q-PROTOCOL auto-discovery rule is installed (install_qp.py wires
+> OpenCode, Claude Code and Cursor); otherwise the entry ritual is `qp verify` then opening this file.
 
 <to fill in: the project in three lines.>
 

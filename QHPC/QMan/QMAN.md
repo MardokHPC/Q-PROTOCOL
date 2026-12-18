@@ -30,7 +30,7 @@ touched or renamed.
 
 | file | owns | when it is written |
 |---|---|---|
-| `QAGENTS.md` (or the resolved name in the mapping) | routing, session protocol, invariants, traps | almost never: it is the operating contract; frameworks do not auto-read it, so the session runs `qp verify` and opens it |
+| `QAGENTS.md` (or the resolved name in the mapping) | routing, session protocol, invariants, traps | almost never: it is the operating contract; agents read it automatically when the global Q-PROTOCOL auto-discovery rule is installed (`install_qp.py`), otherwise the session runs `qp verify` and opens it |
 | `QHPChandoff.md` (if it exists) | **direction, decisions, project standards** | when a decision changes: it is updated, and §0 says what changed; written by MrContract, then maintained as the contract |
 | `QHANDOFF.md` (default `live_state`) | live state: version, done, open, next 3 moves | **at every end of session, overwritten** |
 | `QPROJECT.json` | machine state: `protocol` (`QMan-1`), project name, version, branch, release commit, tag, manifest, image, `agents`, `live_state` | at init and every release |
@@ -106,7 +106,9 @@ qp init qhpc
   this worktree's layer and mapping after confirmation (`--force` is required without a TTY);
   shared exclude entries and the hook are removed only when no installed worktree remains, and the
   previous local `core.hooksPath` value is restored or unset.
-- **entry ritual and contract flow**: run `qp verify`, then open `QAGENTS.md`. `qp prompt qhpc`
+- **entry ritual and contract flow**: run `qp verify`, then open `QAGENTS.md` (agents read it
+  automatically when the global Q-PROTOCOL auto-discovery rule is installed; `install_qp.py` wires
+  it for OpenCode, Claude Code and Cursor). `qp prompt qhpc`
   prints the family prompt for the contract author: MrContract reads the spec and writes only
   `QHPChandoff.md`, then stops with a report of at most 10 lines. After the user's explicit go the
   main session runs `qp verify` (and `qp init qhpc` only if the layer is missing); M0 makes no
