@@ -80,10 +80,33 @@ Table: `# | milestone | hours | Done when`. It must produce **a total** and **a 
 its subtotal. Explicit progress rule: no milestone is closed with red tests or unmeasured numbers. At
 least one milestone is a *gate*: if it fails, the project changes shape.
 
-The first row is always **M0 — install the protocol** (~15 min): installer command
-(`python QHPC/QMan/install.py <folder> --name <project> [--with-state]`), local git identity (name and email),
-`tools/check_memory.py` green, `.gitignore` with the local documents. If M0 does not pass, no code is
-written: it is the cost that avoids redoing everything at M5.
+The first row is always **M0 — install the protocol** (~15 min). Run it in `<folder>`; `<Q-PROTOCOL>`
+is the path to the Q-PROTOCOL checkout, so the installer and checker work from any current
+directory. M0 does not pass `--with-state`: `STATE.md` is created at the first measured number (or
+explicitly later with `--with-state`).
+
+```bash
+cd <folder>
+git init -b main                       # only if the folder is not a git repository
+git config user.name "<Name>"
+git config user.email "<id>+<handle>@users.noreply.github.com>"
+python <Q-PROTOCOL>/QHPC/QMan/install.py . --name <project>
+python -c "from pathlib import Path; Path('VERSION').write_text('0.1.0\n', encoding='utf-8', newline='\n')"  # only if VERSION is missing
+git config core.hooksPath tools/hooks
+git add -A
+git update-index --chmod=+x tools/hooks/pre-commit
+git commit -m "M0: QMan-1"
+python tools/check_memory.py
+git config --get core.hooksPath
+git ls-files -s tools/hooks/pre-commit
+python <Q-PROTOCOL>/QHPC/MrContract/check_project.py .
+```
+
+Verification: `python tools/check_memory.py` exits 0 with no `WARN version`, `git config --get
+core.hooksPath` prints `tools/hooks`, `git ls-files -s tools/hooks/pre-commit` starts with `100755`,
+and `python <Q-PROTOCOL>/QHPC/MrContract/check_project.py .` prints `protocol consistent: 7 checks
+out of 7`. If M0 does not pass, no code is written: it is the cost that avoids redoing everything at
+M5.
 
 ## §8 — Quality standards
 
@@ -144,10 +167,15 @@ dependencies, premature optimizations, PRs).
 
 ## §11 — Startup prompt for the new session
 
-Copyable block with: **M0 as the first step** (installer command, git identity, verification), then
-read the HPChandoff, the first action (usually the spike), the stop criterion, the constraints in
-one line, the repos not to touch. Whoever pastes that block must be able to start without opening
-other files.
+Copyable block with: **M0 as the first step** using the exact commands of §7 (in `<folder>`:
+`git init -b main` if needed, local `user.name` and noreply `user.email`, `python
+<Q-PROTOCOL>/QHPC/QMan/install.py . --name <project>`, create `VERSION` with the declared version if
+missing, `git config core.hooksPath tools/hooks`, `git add -A`, `git update-index --chmod=+x
+tools/hooks/pre-commit`, `git commit -m "M0: QMan-1"`, then verify `python tools/check_memory.py`
+exits 0, `core.hooksPath` is `tools/hooks`, hook mode `100755`, and `python
+<Q-PROTOCOL>/QHPC/MrContract/check_project.py .` prints 7/7), then read the HPChandoff, the first
+action (usually the spike), the stop criterion, the constraints in one line, the repos not to touch.
+Whoever pastes that block must be able to start without opening other files.
 
 ## §12 — Relation to the suite
 

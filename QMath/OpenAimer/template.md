@@ -162,17 +162,32 @@ Already a theorem: `<what>` — `[declared]`, `<source>`. Open: `<what remains>`
 
 **M0 — install Qdinger.**
 
-1. From the Q-PROTOCOL checkout: `python QMath/Qdinger/install.py <folder> --name <project> [--with-state]` (or pass the full path to `install.py`).
-2. If the folder is not a repository: `git init`; set local identity (`git config user.name ...`,
-   `git config user.email ...`); `git add -A`; `git config core.hooksPath tools/hooks`;
-   `git update-index --chmod=+x tools/hooks/pre-commit`; `git commit -m "M0: Qdinger-1"`.
-3. If it is already a repository, the installer sets `core.hooksPath`; verify with
-   `git config --get core.hooksPath` (must print `tools/hooks`).
-4. Verify `git config --get core.hooksPath` prints `tools/hooks`, `git ls-files -s
-   tools/hooks/pre-commit` starts with `100755`, and `python tools/check_memory.py` exits 0.
-   If M0 does not pass, nothing else is written.
-5. After a clone, rerun `git config core.hooksPath tools/hooks`: the config does not travel with
-   the clone, the executable bit does.
+Run in `<folder>`; `<Q-PROTOCOL>` is the path to the Q-PROTOCOL checkout, so the installer and
+checker work from any current directory. M0 does not pass `--with-state`: `STATE.md` is created at
+the first measured number (or explicitly later with `--with-state`).
+
+```bash
+cd <folder>
+git init -b main                       # only if the folder is not a git repository
+git config user.name "<Name>"
+git config user.email "<email>"
+python <Q-PROTOCOL>/QMath/Qdinger/install.py . --name <project>
+git config core.hooksPath tools/hooks
+git add -A
+git update-index --chmod=+x tools/hooks/pre-commit
+git commit -m "M0: Qdinger-1"
+python tools/check_memory.py
+git config --get core.hooksPath
+git ls-files -s tools/hooks/pre-commit
+python <Q-PROTOCOL>/QMath/OpenAimer/check_project.py .
+```
+
+Verification: `python tools/check_memory.py` exits 0, `git config --get core.hooksPath` prints
+`tools/hooks`, `git ls-files -s tools/hooks/pre-commit` starts with `100755`, and `python
+<Q-PROTOCOL>/QMath/OpenAimer/check_project.py .` prints `protocol consistent: 7 checks out of 7`. If
+M0 does not pass, nothing else is written.
+After a clone, rerun `git config core.hooksPath tools/hooks`: the config does not travel with the
+clone, the executable bit does.
 
 **Planned probes (one line each; gate, kill, budget, status and outcome live in `PROBES.md`):**
 - `P-01 — <one-line question>`
@@ -250,13 +265,8 @@ as an optional example, never as a dependency and never with an app, corpus inde
 
 ~~~text
 You are the research session for <project>. Read MATHhandoff.md in full.
-M0: from the Q-PROTOCOL checkout run `python QMath/Qdinger/install.py <folder> --name <project> [--with-state]` (or use the full path to `install.py`).
-If the folder is not a git repo: `git init`, set local `user.name` and `user.email`, `git add -A`,
-`git config core.hooksPath tools/hooks`, `git update-index --chmod=+x tools/hooks/pre-commit`,
-`git commit -m "M0: Qdinger-1"`. If it is already a repo, the installer has set `core.hooksPath`;
-verify with `git config --get core.hooksPath` (must be `tools/hooks`).
-Verify `git config --get core.hooksPath` is `tools/hooks`, `git ls-files -s tools/hooks/pre-commit`
-starts with `100755`, and `python tools/check_memory.py` exits 0. If M0 does not pass, stop and report.
+M0: in <folder> run `python <Q-PROTOCOL>/QMath/Qdinger/install.py . --name <project>` from the Q-PROTOCOL checkout (use its full path; it works from any cwd). If the folder is not a git repo: `git init -b main`. Set local `git config user.name "<Name>"` and `git config user.email "<email>"`, then `git config core.hooksPath tools/hooks`, `git add -A`, `git update-index --chmod=+x tools/hooks/pre-commit`, `git commit -m "M0: Qdinger-1"` through the hook.
+Verify `python tools/check_memory.py` exits 0, `git config --get core.hooksPath` is `tools/hooks`, `git ls-files -s tools/hooks/pre-commit` starts with `100755`, and `python <Q-PROTOCOL>/QMath/OpenAimer/check_project.py .` prints 7/7. If M0 does not pass, stop and report the command and the error.
 After a clone, rerun `git config core.hooksPath tools/hooks` (config does not travel, the exec bit does).
 First probe: P-01 — <probe>. Stop criterion: <gate or kill of P-01>.
 Constraints: no publication, spending or registration without consent; no number outside STATE.md.

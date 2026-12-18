@@ -33,8 +33,15 @@ Pass every point. If one fails, fix the document — not the checklist.
 15. **The rows of the table were copied, not remembered**: language, git author with name and email,
     `.gitignore` patterns, runtime and lockfile, lint/test commands, CI matrix. If one is missing
     because you did not find it, is it written "not declared"?
-16. **M0 is executable without opening other files**: installer command, `git config user.name` and
-    `user.email` with the values, verification command, green criterion.
+16. **M0 is executable without opening other files**: exact commands in `<folder>` with the full
+    `<Q-PROTOCOL>` path: `git init -b main` if needed, local `user.name` and noreply `user.email`
+    with the values of §8, `python <Q-PROTOCOL>/QDev/QBoy/install.py . --name <project>` (no
+    `--with-state` by default; `STATE.md` is created at the first measured number), create `VERSION`
+    with the declared version if missing, `git config core.hooksPath tools/hooks`, `git add -A`,
+    `git update-index --chmod=+x tools/hooks/pre-commit`, `git commit -m "M0: QBoy-1"`, and
+    verification: `python tools/check_memory.py` exits 0 with no `WARN version`, `core.hooksPath` is
+    `tools/hooks`, hook mode is `100755`, and `python <Q-PROTOCOL>/QDev/MrNavigator/check_project.py .`
+    prints 7/7.
 17. **The document says who wins on contradiction**: the contract on decisions, `STATE.md` on numbers,
     `AGENTS.md` on routing.
 
@@ -64,6 +71,14 @@ Pass every point. If one fails, fix the document — not the checklist.
 23. **The adversarial review names a real reviewer**: §0 reports the reviewer slug/name, the date
     and the verdict/answers, or exactly `adversarial review not performed` when no reviewer
     subagent is available or installed; self-answers never count or pass as a review.
+
+## After M0, verified by the session
+
+24. **M0 state is green**: `PROJECT.json` valid and `VERSION` matches its version;
+    `git config --get core.hooksPath` is `tools/hooks`; `git ls-files -s tools/hooks/pre-commit` is
+    `100755`; `python tools/check_memory.py` exits 0; `DEVhandoff.md` is ignored
+    (`git check-ignore DEVhandoff.md`); `python <Q-PROTOCOL>/QDev/MrNavigator/check_project.py <folder>`
+    prints 7/7; `STATE.md` exists only after the first measured number (or with `--with-state`).
 
 ## The adversarial question (phase 8)
 

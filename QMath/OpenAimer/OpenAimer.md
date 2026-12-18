@@ -111,6 +111,8 @@ checklist.
 - Write **only** `<project>/MATHhandoff.md`. No `git init`, no commit, no code, no Qdinger
   installation, no changes to existing projects. If the folder does not exist, create it only to hold
   the document.
+- **M0 is executed by the main session, not by the contract author**, after the user's explicit go;
+  the author writes the M0 block into the contract and stops.
 - **Do not write agent definitions into the project repository.** Subagents live in the user scope
   of the framework (OpenCode: `~/.config/opencode/agents/<name>.md`); whoever clones the repository
   installs their own agents and may use another framework. The repository contains no agent

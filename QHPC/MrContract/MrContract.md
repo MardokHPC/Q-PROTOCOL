@@ -119,6 +119,8 @@ is not a review and is never presented as one, and the fallback is never silent.
   flags) and the source `file:line` you copied it from. "See `suite.md`" is not a convention, it is a hope.
 - **M0 is installing the protocol**, and in the document it must be executable without opening other
   files: installer command, git identity with name and email, verification command, green criterion.
+- **M0 is executed by the main session, not by the contract author**, after the user's explicit go;
+  the author writes the M0 block into the contract and stops.
 - Do not invent numbers. If a number is needed and not measured, write "to be measured in M0" and
   define with which command it is obtained.
 - Do not claim a performance gain, an accuracy or a superiority without an artifact that produces it.
