@@ -1,47 +1,48 @@
 # QDev
 
-General software edition of the Self Pedantic Environment.
+## Who it is for / when not
 
-Protocols for general software repositories.
+For general software repositories that want one memory core and a written contract before code.
+When not: GPU / HPC repositories use QHPC; mathematical and theoretical research repositories use
+QMath.
 
-| folder | protocol | entry point |
-|---|---|---|
-| `QBoy/` | memory protocol of a software repo: files, state and measured numbers | `QBoy/QBOY.md` |
-| `MrNavigator/` | author of the initial contract (`DEVhandoff.md`) of a new project | `MrNavigator/MrNavigator.md` |
+## Start here
 
-## Commands
+Paste this into your agent:
 
-Run from the Q-PROTOCOL repository root.
-
-```bash
-python QDev/QBoy/install.py <folder> --name <project>    # install QBoy in a project
-python QDev/QBoy/selftest.py                              # QBoy self-test; touches no project
-python QDev/MrNavigator/check_project.py <folder> [--author-email EMAIL] [--json]
+```text
+Read the QDev family spec at QDev/MrNavigator/MrNavigator.md from the Q-PROTOCOL checkout (ask me for its path if you cannot find it; the spec is read-only). Follow its method and write the contract for: <2-3 sentences: the idea, or the state of an existing repository>. Project folder: <folder>. Write ONLY the contract (no git, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions; wait for my explicit go. After my go, the main session (not the contract author) executes the M0 block written in the contract: git init -b main if needed, local git identity, core installer, core.hooksPath tools/hooks, git add -A, git update-index --chmod=+x tools/hooks/pre-commit, first commit through the hook, verification. If any command fails, stop and report the command and the error.
 ```
 
-`check_project.py` runs seven mechanical checks on a project with QBoy installed: git author
-consistency, local documents out of git, personal data, tracked file language, state check, active
-hook, clean tree. It needs a git repository; without `--author-email` it uses the repository-local
-`user.email`.
+## What comes back
 
-`QDev/MrNavigator/suite.md` is stack-agnostic: the stack of each project is a decision of its
-`DEVhandoff.md` (§3), and its values go in §8. The GPU / HPC conventions live in `QHPC/MrContract/`.
+`DEVhandoff.md`, the repository started at M0, and a report of at most 10 lines.
 
-Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
-check first and then each extension in sorted name order; an absent directory is a no-op. See
-`QBoy/QBOY.md` for the extension contract. A QDev project with QBoy installed can add:
+## Existing repository
 
-- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`; see
-  `QDebug/README.md` and `QDebug/QDEBUG.md`.
-- **QMeasure** — provenance of `STATE.md` rows (`QMEASURE.json`): `python QMeasure/install.py <folder>
-  --name <project>`; see `QMeasure/README.md` and `QMeasure/QMEASURE.md`. It validates the fixed
-  five-column table `what | value | date | source | configuration`.
-- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`):
-  `python QBench/install.py <folder>`; see `QBench/README.md` and `QBench/QBENCH.md`.
+For an existing repository the installers are additive, and `--dry-run` lists what would be created or skipped.
 
-Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
-`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
-use another framework; the project repository contains no agent definitions. MrNavigator inspects
-the subagents available in user scope and lists the 2-5 chosen for the project in `§8.1` of the
-contract (or fewer with the reason; none is stated in `§0`), and the adversarial review calls a real
-reviewer subagent named in the contract, or `§0` records `adversarial review not performed`.
+## Extensions after the core
+
+Install these only after QBoy is installed, on request:
+
+- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`
+- **QMeasure** — provenance of `STATE.md` rows (`QMEASURE.json`): `python QMeasure/install.py <folder> --name <project>`
+- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`): `python QBench/install.py <folder>`
+
+## Manual commands (maintainers/agents)
+
+Run from the Q-PROTOCOL checkout; paths are relative to it.
+
+```bash
+python QDev/QBoy/install.py <folder> --name <project>               # install QBoy
+python QDev/QBoy/install.py <folder> --name <project> --with-state  # also create STATE.md (default: no; STATE.md starts at the first measured number)
+python QDev/QBoy/install.py <folder> --name <project> --dry-run     # show what would be created or skipped
+python QDev/QBoy/install.py <folder> --update-tools                 # update only tools/check_memory.py and tools/hooks/pre-commit
+python QDev/QBoy/selftest.py                                        # QBoy self-test; touches no project
+python QDev/MrNavigator/check_project.py <folder> [--author-email EMAIL] [--json]  # check an installed project
+```
+
+The installer writes the QBoy core only; extensions are separate installers under `tools/checks/`.
+`--update-tools` updates only the core checker and hook and never touches the contract, `AGENTS.md`,
+`HANDOFF.md` or extensions.

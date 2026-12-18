@@ -1,44 +1,48 @@
 # QHPC
 
-GPU / HPC software edition of the Self Pedantic Environment.
+## Who it is for / when not
 
-Protocols for GPU / HPC software repositories.
+For GPU / HPC software repositories that want one memory core and a written contract before code.
+When not: general software repositories use QDev; mathematical and theoretical research repositories
+use QMath.
 
-| folder | protocol | entry point |
-|---|---|---|
-| `QMan/` | memory protocol of a software repo: files, state and measured numbers | `QMan/QMAN.md` |
-| `MrContract/` | author of the initial contract (`HPChandoff.md`) of a new project | `MrContract/MrContract.md` |
+## Start here
 
-## Commands
+Paste this into your agent:
 
-Run from the Q-PROTOCOL repository root.
-
-```bash
-python QHPC/QMan/install.py <folder> --name <project>    # install QMan in a project
-python QHPC/QMan/selftest.py                              # QMan self-test; touches no project
-python QHPC/MrContract/check_project.py <folder> [--author-email EMAIL] [--json]
+```text
+Read the QHPC family spec at QHPC/MrContract/MrContract.md from the Q-PROTOCOL checkout (ask me for its path if you cannot find it; the spec is read-only). Follow its method and write the contract for: <2-3 sentences: the idea, or the state of an existing repository>. Project folder: <folder>. Write ONLY the contract (no git, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions; wait for my explicit go. After my go, the main session (not the contract author) executes the M0 block written in the contract: git init -b main if needed, local git identity, core installer, core.hooksPath tools/hooks, git add -A, git update-index --chmod=+x tools/hooks/pre-commit, first commit through the hook, verification. If any command fails, stop and report the command and the error.
 ```
 
-`check_project.py` runs seven mechanical checks on a project with QMan installed: git author
-consistency, local documents out of git, personal data, tracked file language, state check, active
-hook, clean tree. It needs a git repository; without `--author-email` it uses the repository-local
-`user.email`.
+## What comes back
 
-Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
-check first and then each extension in sorted name order; an absent directory is a no-op. See
-`QMan/QMAN.md` for the extension contract. A QHPC project with QMan installed can add:
+`HPChandoff.md`, the repository started at M0, and a report of at most 10 lines.
 
-- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`; see
-  `QDebug/README.md` and `QDebug/QDEBUG.md`.
-- **QMeasure** — provenance of `STATE.md` rows (`QMEASURE.json`): `python QMeasure/install.py <folder>
-  --name <project>`; see `QMeasure/README.md` and `QMeasure/QMEASURE.md`. It validates the fixed
-  five-column table `what | value | date | source | configuration`.
-- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`):
-  `python QBench/install.py <folder>`; see `QBench/README.md` and `QBench/QBENCH.md`.
+## Existing repository
 
-Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
-`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
-use another framework; the project repository contains no agent definitions. MrContract inspects
-the subagents available in user scope and lists the 2-5 chosen for the project in `§8.1` of the
-contract (or fewer with the reason; none is stated in `§0`), and the adversarial review calls a real
-reviewer subagent named in the contract, or `§0` records `adversarial review not performed`.
+For an existing repository the installers are additive, and `--dry-run` lists what would be created or skipped.
+
+## Extensions after the core
+
+Install these only after QMan is installed, on request:
+
+- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`
+- **QMeasure** — provenance of `STATE.md` rows (`QMEASURE.json`): `python QMeasure/install.py <folder> --name <project>`
+- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`): `python QBench/install.py <folder>`
+
+## Manual commands (maintainers/agents)
+
+Run from the Q-PROTOCOL checkout; paths are relative to it.
+
+```bash
+python QHPC/QMan/install.py <folder> --name <project>               # install QMan
+python QHPC/QMan/install.py <folder> --name <project> --with-state  # also create STATE.md (default: no; STATE.md starts at the first measured number)
+python QHPC/QMan/install.py <folder> --name <project> --dry-run     # show what would be created or skipped
+python QHPC/QMan/install.py <folder> --update-tools                 # update only tools/check_memory.py and tools/hooks/pre-commit
+python QHPC/QMan/selftest.py                                        # QMan self-test; touches no project
+python QHPC/MrContract/check_project.py <folder> [--author-email EMAIL] [--json]  # check an installed project
+```
+
+The installer writes the QMan core only; extensions are separate installers under `tools/checks/`.
+`--update-tools` updates only the core checker and hook and never touches the contract, `AGENTS.md`,
+`HANDOFF.md` or extensions.

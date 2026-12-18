@@ -1,39 +1,49 @@
 # QMath
 
-Research edition of the Self Pedantic Environment.
+## Who it is for / when not
 
-Protocols for mathematical and theoretical research repositories.
+For mathematical and theoretical research repositories. Qdinger (memory core) comes first; OpenAimer
+writes the contract after it. When not: general software repositories use QDev; GPU / HPC
+repositories use QHPC.
 
-| folder | protocol | entry point |
-|---|---|---|
-| `OpenAimer/` | author of the initial contract (`MATHhandoff.md`) of a research project: skeleton, checklist, agent | `OpenAimer/OpenAimer.md`, `OpenAimer/template.md`, `OpenAimer/checklist.md` |
-| `Qdinger/` | memory protocol of a research repo: claims, negatives, probes, numbers | `Qdinger/QDINGER.md` |
+## Start here
 
-## Commands
+Paste this into your agent:
 
-Run from the Q-PROTOCOL repository root.
-
-```bash
-python QMath/Qdinger/install.py <folder> --name <project> [--with-state]    # install Qdinger
-python QMath/Qdinger/selftest.py                                            # Qdinger self-test
+```text
+Read the QMath family spec at QMath/OpenAimer/OpenAimer.md from the Q-PROTOCOL checkout (ask me for its path if you cannot find it; the spec is read-only). Follow its method and write the contract for: <2-3 sentences: the question, or the state of an existing research repository>. Project folder: <folder>. Write ONLY the contract (no git, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions; wait for my explicit go. After my go, the main session (not the contract author) executes the M0 block written in the contract: git init -b main if needed, local git identity, core installer, core.hooksPath tools/hooks, git add -A, git update-index --chmod=+x tools/hooks/pre-commit, first commit through the hook, verification. If any command fails, stop and report the command and the error.
 ```
 
-Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
-check first and then each extension in sorted name order; an absent directory is a no-op. See
-`Qdinger/QDINGER.md` for the extension contract. A QMath project with Qdinger installed can add:
+## What comes back
 
-- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`; see
-  `QDebug/README.md` and `QDebug/QDEBUG.md`.
-- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`):
-  `python QBench/install.py <folder>`; see `QBench/README.md` and `QBench/QBENCH.md`.
+`MATHhandoff.md`, the repository started at M0 (Qdinger installed), and a report of at most 10 lines.
 
-QMeasure is not available for Qdinger: Qdinger already validates its own `STATE.md` rows (five-column
-schema `what | value | date | source | configuration`), and the QMeasure installer refuses a
-Qdinger-1 core.
+## Existing repository
 
-Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
-`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
-use another framework; the project repository contains no agent definitions. OpenAimer inspects the
-subagents available in user scope and lists the 2-5 chosen for the project in `§8.1` of the
-contract (or fewer with the reason; none is stated in `§0`), and the adversarial review calls a real
-reviewer subagent named in the contract, or `§0` records `adversarial review not performed`.
+For an existing repository the installers are additive, and `--dry-run` lists what would be created or skipped.
+
+## Extensions after the core
+
+Install these only after Qdinger is installed, on request:
+
+- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`
+- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`): `python QBench/install.py <folder>`
+- **QMeasure** is not available for QMath: Qdinger validates its own `STATE.md` rows, and QMeasure refuses a Qdinger-1 core.
+
+## Manual commands (maintainers/agents)
+
+Run from the Q-PROTOCOL checkout; paths are relative to it.
+
+```bash
+python QMath/Qdinger/install.py <folder> --name <project>               # install Qdinger
+python QMath/Qdinger/install.py <folder> --name <project> --with-state  # also create STATE.md (default: no; STATE.md starts at the first measured number)
+python QMath/Qdinger/install.py <folder> --name <project> --dry-run     # show what would be created or skipped
+python QMath/Qdinger/install.py <folder> --update-tools                 # update only tools/check_memory.py and tools/hooks/pre-commit
+python QMath/Qdinger/selftest.py                                        # Qdinger self-test; touches no project
+python QMath/OpenAimer/check_project.py <folder> [--author-email EMAIL] [--json]  # check an installed project
+```
+
+Qdinger is the core and is installed first; OpenAimer writes only the contract and does not install
+anything. The installer writes the Qdinger core only; extensions are separate installers under
+`tools/checks/`. `--update-tools` updates only the core checker and hook and never touches the
+contract, `AGENTS.md`, `HANDOFF.md`, registries or extensions.
