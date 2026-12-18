@@ -2,48 +2,60 @@
 
 ## Who it is for / when not
 
-For mathematical and theoretical research repositories. Qdinger (memory core) comes first; OpenAimer
-writes the contract after it. When not: general software repositories use QDev; GPU / HPC
-repositories use QHPC.
+For mathematical and theoretical research repositories maintained with AI agents: one memory core (Qdinger), a written contract before code, and a local working layer with a commit gate. Qdinger (memory core) comes first; OpenAimer writes the contract after it. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
+When not: general software repositories use [QDev](../QDev/README.md); GPU / HPC repositories use [QHPC](../QHPC/README.md).
 
 ## Start here
 
-Paste this into your agent:
+`qp` is installed once per user or machine from a Q-PROTOCOL checkout (`python install_qp.py`; check with `qp --version`). For a new project, run `git init -b main` and set the local git identity first; on an existing clone go straight to `qp init`.
+
+In the project clone:
+
+```bash
+qp init qmath
+```
+
+`qp init` writes only the local, ignored Q layer (Qdinger) and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
+
+Then paste this prompt into your agent:
 
 ```text
-Read the QMath family spec at QMath/OpenAimer/OpenAimer.md from the Q-PROTOCOL checkout (ask me for its path if you cannot find it; the spec is read-only). Follow its method and write the contract for: <2-3 sentences: the question, or the state of an existing research repository>. Project folder: <folder>. Write ONLY the contract (no git, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions; wait for my explicit go. After my go, the main session (not the contract author) executes the M0 block written in the contract: git init -b main if needed, local git identity, core installer, core.hooksPath tools/hooks, git add -A, git update-index --chmod=+x tools/hooks/pre-commit, first commit through the hook, verification. If any command fails, stop and report the command and the error.
+Read the QMath family spec at <Q-PROTOCOL>/QMath/OpenAimer/OpenAimer.md (read-only; ask me for the checkout path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences: the question, or the state of an existing research repository>. Write ONLY QMATHhandoff.md in the project folder (no git writes, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions, then wait for my explicit go. After my go, the main session (not the contract author) runs qp verify.
 ```
+
+`qp prompt qmath` prints this prompt.
 
 ## What comes back
 
-`MATHhandoff.md`, the repository started at M0 (Qdinger installed), and a report of at most 10 lines.
+`QMATHhandoff.md` (the contract written by OpenAimer) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qmath` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
+
+## Entry ritual
+
+`QAGENTS.md` is not read automatically by agent frameworks. The entry ritual is: run `qp verify`, then open `QAGENTS.md`.
 
 ## Existing repository
 
-For an existing repository the installers are additive, and `--dry-run` lists what would be created or skipped.
+`qp init qmath` is local: it does not touch tracked files, rewrite history or rename project files. If the clone carries a tracked legacy protocol installation from an earlier phase, `qp init` stops with a message; there is no automatic adoption. `--dry-run` lists what would be created.
 
 ## Extensions after the core
 
-Install these only after Qdinger is installed, on request:
+Install after `qp init qmath` (Qdinger), on request; `qp` enforces compatibility and `--dry-run` shows without writing:
 
-- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`
-- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`): `python QBench/install.py <folder>`
-- **QMeasure** is not available for QMath: Qdinger validates its own `STATE.md` rows, and QMeasure refuses a Qdinger-1 core.
+- [QDebug](../QDebug/README.md) -- defect cycle with the local registry `QBUGS.md`: `qp add qdebug`
+- [QBench](../QBench/README.md) -- local benchmark declaration and coherence check under `Qbench/`: `qp add qbench`
 
-## Manual commands (maintainers/agents)
+QMeasure is not available for QMath: Qdinger already validates its own `QSTATE.md` rows, so `qp add qmeasure` is refused (exit 2).
 
-Run from the Q-PROTOCOL checkout; paths are relative to it.
+## Manual commands
 
 ```bash
-python QMath/Qdinger/install.py <folder> --name <project>               # install Qdinger
-python QMath/Qdinger/install.py <folder> --name <project> --with-state  # also create STATE.md (default: no; STATE.md starts at the first measured number)
-python QMath/Qdinger/install.py <folder> --name <project> --dry-run     # show what would be created or skipped
-python QMath/Qdinger/install.py <folder> --update-tools                 # update only tools/check_memory.py and tools/hooks/pre-commit
-python QMath/Qdinger/selftest.py                                        # Qdinger self-test; touches no project
-python QMath/OpenAimer/check_project.py <folder> [--author-email EMAIL] [--json]  # check an installed project
+qp check                  # validate the local state on the working tree
+qp check --staged         # what the pre-commit hook runs (declarations local, project facts from the index)
+qp verify                 # check layer, ignore, hook and state coherence
+qp status                 # read-only summary; exit 0 present, 2 absent
+qp uninstall [--force]    # remove this worktree's layer (confirmation; --force without a TTY)
+qp restore                # restore this worktree's layer from its mirror after git clean or deletion
+qp prompt qmath           # print the contract prompt
 ```
 
-Qdinger is the core and is installed first; OpenAimer writes only the contract and does not install
-anything. The installer writes the Qdinger core only; extensions are separate installers under
-`tools/checks/`. `--update-tools` updates only the core checker and hook and never touches the
-contract, `AGENTS.md`, `HANDOFF.md`, registries or extensions.
+The hook lives in `<git-common-dir>/qprotocol/hooks` with an absolute local `core.hooksPath`; if another tool overwrites that configuration, `qp verify` reports the failure and rerunning `qp init qmath` re-chains. `git clean -fdx` / `-fdX` deletes ignored files, including the layer; `qp restore` brings it back from the mirror in `<gitdir>/qprotocol/layer/`. `qp uninstall` removes only this worktree's layer, leaves shared ignore and hook entries while another installed worktree exists, and restores the previous hooks setup when the last layer leaves.

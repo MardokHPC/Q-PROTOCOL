@@ -1,6 +1,6 @@
-# template.md — skeleton of `DEVhandoff.md`
+# template.md — skeleton of `QDEVhandoff.md`
 
-Skeleton of `DEVhandoff.md` for the QDev suite. When a better one comes out, replace this file:
+Skeleton of `QDEVhandoff.md` for the QDev suite. When a better one comes out, replace this file:
 do not append sections.
 
 General rule: **every section must be able to make someone go wrong if it is missing.** If a section
@@ -11,7 +11,7 @@ Typical length: 400-600 lines. Under 300 something is missing; over 900 it is pr
 ---
 
 ```markdown
-# DEVhandoff — `<project>`
+# QDEVhandoff — `<project>`
 
 > Project direction. Read it in full before touching anything. It contains: objective, decisions
 > already taken (do not reopen them without reason), architecture, semantics, milestones with hours,
@@ -37,8 +37,9 @@ available or installed, write `adversarial review not performed`.
 ## §1 — Context
 
 Reference repos with absolute paths (structure and tone, not code), development machine with runtime,
-toolchain and services, work in parallel (what not to touch), state of the folder. If the folder
-already has code, **say it with the tag and the number of commits verified with git**.
+toolchain and services, work in parallel (what not to touch), state of the folder (code present,
+local protocol layer present or not). If the folder already has code, **say it with the tag and the
+number of commits verified with git**.
 
 ## §2 — Product objective
 
@@ -81,33 +82,39 @@ Table: `# | milestone | hours | Done when`. It must produce **a total** and **a 
 its subtotal. Explicit progress rule: no milestone is closed with red tests or unmeasured numbers. At
 least one milestone is a *gate*: if it fails, the project changes shape.
 
-The first row is always **M0 — install the protocol** (~15 min). Run it in `<folder>`; `<Q-PROTOCOL>`
-is the path to the Q-PROTOCOL checkout, so the installer and checker work from any current
-directory. M0 does not pass `--with-state`: `STATE.md` is created at the first measured number (or
-explicitly later with `--with-state`).
+The first row is always **M0 — install the protocol** (~15 min). Run it in `<folder>`;
+`<Q-PROTOCOL>` is the path to the Q-PROTOCOL checkout. `qp` is installed once per user or machine
+(`python <Q-PROTOCOL>/install_qp.py`; check with `qp --version`); M0 initializes the local layer
+in this clone and never tracks a protocol file. `qp init` chains to any existing hooks setup
+(previous `core.hooksPath` or the default hooks directory) and never disables it. In the
+canonical flow `qp init qdev` may already be done before the contract prompt: the contract author
+writes only `QDEVhandoff.md` and stops, and after the user's explicit go the main session runs
+`qp verify` (and `qp init qdev --name <project>` only if the layer is missing). For an existing
+repository skip `git init` and the identity lines (the repository keeps its own identity) and run
+`qp init qdev --name <project>` then `qp verify` only: `qp init` keeps an existing
+`QDEVhandoff.md`, adds the local Q layer (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, plus
+`QVERSION` only when the project has no tracked `VERSION`), the anchored exclude block and the
+hook chain. `QSTATE.md` is not created by init: it appears with the first measured number.
 
 ```bash
 cd <folder>
-git init -b main                       # only if the folder is not a git repository
+qp --version                          # prerequisite; if missing: python <Q-PROTOCOL>/install_qp.py
+git init -b main                      # only if the folder is not a git repository
 git config user.name "<Name>"
 git config user.email "<id>+<handle>@users.noreply.github.com>"
-python <Q-PROTOCOL>/QDev/QBoy/install.py . --name <project>
-python -c "from pathlib import Path; Path('VERSION').write_text('0.1.0\n', encoding='utf-8', newline='\n')"  # only if VERSION is missing
-git config core.hooksPath tools/hooks
-git add -A
-git update-index --chmod=+x tools/hooks/pre-commit
-git commit -m "M0: QBoy-1"
-python tools/check_memory.py
-git config --get core.hooksPath
-git ls-files -s tools/hooks/pre-commit
-python <Q-PROTOCOL>/QDev/MrNavigator/check_project.py .
+qp init qdev --name <project>         # local Q layer, exclude block in <git-common-dir>/info/exclude, hook
+qp verify                             # exit 0: mapping, ignore/untracked, hook and state consistent
 ```
 
-Verification: `python tools/check_memory.py` exits 0 with no `WARN version`, `git config --get
-core.hooksPath` prints `tools/hooks`, `git ls-files -s tools/hooks/pre-commit` starts with `100755`,
-and `python <Q-PROTOCOL>/QDev/MrNavigator/check_project.py .` prints `protocol consistent: 7 checks
-out of 7`. If M0 does not pass, no code is written: it is the cost that avoids redoing everything at
-M5.
+Verification: `qp verify` exits 0 and prints its three lines — mapping coherent and files present;
+every layer path ignored by the anchored block and not tracked or staged; hook active (local
+`core.hooksPath` resolves to `<git-common-dir>/qprotocol/hooks`, the wrapper set is present and the
+delegate recorded; executable bit on POSIX, none required on Windows) and state consistent
+(`qp check` on the working tree). `qp status` exits 0. M0 makes no commit of its own: the first
+normal project commit, when there is something to commit, goes through the pre-commit hook
+(`qp check --staged` runs on the index, its leak guard fails with exit 1 if any layer path is
+staged or tracked) and `git ls-files` contains no layer path. If M0 does not pass, no code is
+written: it is the cost that avoids redoing everything later.
 
 ## §8 — Quality standards
 
@@ -116,21 +123,27 @@ M5.
 | convention | value | source |
 |---|---|---|
 | repo language | English (code, README, docs, commits, tracked documents) | `<repo>/README.md:1` |
-| contract language | English (never published) | `suite.md` |
+| contract language | English (local `QDEVhandoff.md`, never published) | `suite.md` |
 | git author | `<Name> <<id>+<handle>@users.noreply.github.com>` | `<repo>` — `git log -1 --format="%an <%ae>"` |
-| local files | `DEVhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` | `<repo>/.gitignore` |
+| local protocol layer | Q-prefixed layer files (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md` and `QVERSION` only when there is no tracked `VERSION` from `qp init qdev`; `QDEVhandoff.md` from the contract; `QSTATE.md` from the first measurement; …), excluded via `<git-common-dir>/info/exclude`, never tracked | `qp init qdev`; resolved names in `<gitdir>/qprotocol/names.json` |
 | runtime / lockfile | `<runtime and version>`; `<lockfile>` | `<repo>/<manifest>:<line>` |
 | format / lint | `<command>` | `<repo>/<config>:<line>` |
 | type check | `<command or not used>` | `<repo>/<config>:<line>` |
 | tests | `<command>` | `<repo>/<file>:<line>` |
 | CI | `<OS + runtime versions>` | `<repo>/.github/workflows/ci.yml:<line>` |
-| gate exit codes | `0/1/2` | `<repo>/README.md:<line>` |
+| gate exit codes | `0 pass / 1 violated rule, threshold or leak / 2 configuration, usage, unsupported protocol or missing layer` | pre-commit hook `qp check --staged`; `<repo>/README.md:<line>` |
 
 Rows you do not find in the files are not invented: write "not declared" and flag it in §0.
 
-Then, in short prose: who owns these rules (`AGENTS.md`, installed by QBoy, makes them executable at
-the start of the session) and the conflict resolution rule — the contract wins on decisions, `STATE.md`
-on numbers, `AGENTS.md` on routing.
+Then, in short prose: who owns these rules (`QAGENTS.md`, created by `qp init qdev`, is the local
+operating contract and makes them executable at the start of the session; it is not auto-read, so
+the entry ritual is `qp verify` followed by opening `QAGENTS.md`) and the conflict resolution rule —
+the contract (`QDEVhandoff.md`) wins on decisions, `QSTATE.md` on numbers, `QAGENTS.md` on routing.
+
+The layer is local to the clone or worktree and never tracked; project-owned files (`AGENTS.md`,
+`PROJECT.json`, `VERSION`, `docs/bench/`) are not touched and `qp` never commits. A mirror of the
+layer lives in `<gitdir>/qprotocol/layer/`; `qp restore` brings it back after a `git clean` that
+removes ignored files.
 
 **Agent definitions stay outside the repository.** Subagents live in the user scope of the
 framework, never inside the project: in OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever
@@ -171,15 +184,19 @@ dependencies, premature optimizations, PRs).
 
 ## §11 — Startup prompt for the new session
 
-Copyable block with: **M0 as the first step** using the exact commands of §7 (in `<folder>`:
-`git init -b main` if needed, local `user.name` and noreply `user.email`, `python
-<Q-PROTOCOL>/QDev/QBoy/install.py . --name <project>`, create `VERSION` with the declared version if
-missing, `git config core.hooksPath tools/hooks`, `git add -A`, `git update-index --chmod=+x
-tools/hooks/pre-commit`, `git commit -m "M0: QBoy-1"`, then verify `python tools/check_memory.py`
-exits 0, `core.hooksPath` is `tools/hooks`, hook mode `100755`, and `python
-<Q-PROTOCOL>/QDev/MrNavigator/check_project.py .` prints 7/7), then read the DEVhandoff, the first
-action (usually the spike), the stop criterion, the constraints in one line, the repos not to touch.
-Whoever pastes that block must be able to start without opening other files.
+Copyable block with: **M0 as the first step only if the local layer is absent** — the exact
+commands of §7 in `<folder>`: `qp --version` (installed once per user:
+`python <Q-PROTOCOL>/install_qp.py`), `git init -b main` if the folder is not a repository, local
+`user.name` and noreply `user.email`, `qp init qdev --name <project>`, `qp verify` must exit 0 with
+its three lines (existing repository: `qp init qdev --name <project>` and `qp verify` only; in the
+canonical flow `qp init qdev` may already be done before the contract prompt). Then the **entry
+ritual** — run `qp verify` and open `QAGENTS.md` (agent frameworks do not auto-read it) — and read
+`QDEVhandoff.md` in full, the first action (usually the spike), the stop criterion, the constraints
+in one line, the repos not to touch. After the user's explicit go the main session runs `qp verify`
+(and `qp init qdev --name <project>` only if the layer is missing). State that M0 makes no
+protocol commit: the first normal project commit, when there is something to commit, runs through
+the pre-commit hook (`qp check --staged`) and `git ls-files` contains no layer path. Whoever pastes
+that block must be able to start without opening other files.
 
 ## §12 — Relation to the suite
 
