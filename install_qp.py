@@ -236,11 +236,11 @@ def cmd_launcher_text(zipapp_path):
         'set "QP_LAUNCHER=%~f0"',
         'set "QP_PYZ=%s"' % pyz,
         'py -3 -c "import sys" >nul 2>nul',
-        "if not errorlevel 1 (",
-        '  py -3 "%QP_PYZ%" %*',
-        "  exit /b %errorlevel%",
-        ")",
+        "if not errorlevel 1 goto :py3",
         'python "%QP_PYZ%" %*',
+        "exit /b %errorlevel%",
+        ":py3",
+        'py -3 "%QP_PYZ%" %*',
         "exit /b %errorlevel%",
     ]
     return "\r\n".join(lines) + "\r\n"

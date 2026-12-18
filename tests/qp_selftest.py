@@ -1770,6 +1770,75 @@ def test_install_and_launchers():
             launched.returncode == 0 and "qp 0.1.0" in launched.stdout,
             launched.stdout + launched.stderr,
         )
+        bogus = subprocess.run(
+            ["cmd", "/c", str(cmd_launcher), "bogus-command"],
+            cwd=str(BASE),
+            env=_env(),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        check(
+            "Windows qp.cmd propagates unknown command exit 2",
+            bogus.returncode == 2,
+            "exit %d: %s" % (bogus.returncode, (bogus.stdout + bogus.stderr)[-200:]),
+        )
+        outside = subprocess.run(
+            ["cmd", "/c", str(cmd_launcher), "status"],
+            cwd=str(BASE),
+            env=_env(),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        check(
+            "Windows qp.cmd propagates status outside repo exit 2",
+            outside.returncode == 2,
+            "exit %d: %s" % (outside.returncode, (outside.stdout + outside.stderr)[-200:]),
+        )
+        source_cmd = REPO / "bin" / "qp.cmd"
+        source_version = subprocess.run(
+            ["cmd", "/c", str(source_cmd), "--version"],
+            cwd=str(BASE),
+            env=_env(),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        check(
+            "source bin/qp.cmd runs --version",
+            source_version.returncode == 0
+            and "qp 0.1.0" in source_version.stdout,
+            source_version.stdout + source_version.stderr,
+        )
+        source_bogus = subprocess.run(
+            ["cmd", "/c", str(source_cmd), "bogus-command"],
+            cwd=str(BASE),
+            env=_env(),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        check(
+            "source bin/qp.cmd propagates unknown command exit 2",
+            source_bogus.returncode == 2,
+            "exit %d: %s"
+            % (source_bogus.returncode, (source_bogus.stdout + source_bogus.stderr)[-200:]),
+        )
+        source_outside = subprocess.run(
+            ["cmd", "/c", str(source_cmd), "status"],
+            cwd=str(BASE),
+            env=_env(),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        check(
+            "source bin/qp.cmd propagates status outside repo exit 2",
+            source_outside.returncode == 2,
+            "exit %d: %s"
+            % (source_outside.returncode, (source_outside.stdout + source_outside.stderr)[-200:]),
+        )
     if SH:
         launched = subprocess.run(
             [SH, str(posix_launcher), "--version"],
@@ -1906,6 +1975,26 @@ def test_install_and_launchers():
             and installed_commit.returncode == 0
             and head_count(repo_launch) == 1,
             installed_init.stderr + installed_commit.stdout + installed_commit.stderr,
+        )
+        write_file(repo_launch / "leak.txt", "l\n")
+        git(("add", "leak.txt"), repo_launch)
+        git(("add", "-f", "QHANDOFF.md"), repo_launch)
+        blocked_launch = git(("commit", "-q", "-m", "leaked layer"), repo_launch)
+        blocked_launch_text = blocked_launch.stdout + blocked_launch.stderr
+        check(
+            "installed Windows launcher blocks violation commit",
+            blocked_launch.returncode != 0
+            and head_count(repo_launch) == 1
+            and "layer path tracked" in blocked_launch_text
+            and "commit blocked" in blocked_launch_text,
+            "exit %d: %s" % (blocked_launch.returncode, blocked_launch_text[-400:]),
+        )
+        git(("rm", "--cached", "-q", "QHANDOFF.md"), repo_launch)
+        fixed_launch = commit_file(repo_launch, "ok.txt", "ok\n", "after leak fix")
+        check(
+            "installed Windows launcher allows commit after fix",
+            fixed_launch.returncode == 0 and head_count(repo_launch) == 2,
+            fixed_launch.stdout + fixed_launch.stderr,
         )
     if SH:
         repo_sh = make_repo("project-installed-sh")
