@@ -141,15 +141,19 @@ def _env(global_config=None, extra=None, strip_qp=False):
     return env
 
 
-def qp(args, cwd, global_config=None, extra=None):
+def qp(args, cwd, global_config=None, extra=None, input_text=None):
+    if input_text is None:
+        stdin_kwargs = {"stdin": subprocess.DEVNULL}
+    else:
+        stdin_kwargs = {"input": input_text}
     return subprocess.run(
         [PY, "-m", "qp"] + list(args),
         cwd=str(cwd),
         env=_env(global_config, extra),
-        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         timeout=180,
+        **stdin_kwargs
     )
 
 
@@ -324,6 +328,183 @@ def test_cli_basics(outside):
 
 
 # ------------------------------------------------------------------- init basics
+
+
+def test_interactive_init():
+    outside_i = BASE / "outside-interactive"
+    outside_i.mkdir()
+    result = qp(("init", "--interactive"), outside_i, input_text="1\nq\n")
+    check(
+        "init --interactive outside repo exit 2",
+        result.returncode == 2 and "not inside a git work tree" in result.stderr,
+        result.stdout + result.stderr,
+    )
+
+    notty = make_repo("interactive-notty")
+    result = qp(("init",), notty)
+    check(
+        "init without family and without TTY exits 2 with choices",
+        result.returncode == 2
+        and "choose a family" in result.stderr
+        and "qp init qdev" in result.stderr
+        and not (notty / "QAGENTS.md").exists()
+        and not (notty / ".git" / "qprotocol").exists(),
+        result.stdout + result.stderr,
+    )
+
+    dev = make_repo("interactive-dev-all")
+    result = qp(("init", "--interactive"), dev, input_text="1\nq\n")
+    dev_mapping = read_json(dev / ".git" / "qprotocol" / "names.json")
+    dev_paths = dev_mapping.get("paths", {})
+    check(
+        "interactive init qdev all installs core and three extensions",
+        result.returncode == 0
+        and "Q-PROTOCOL — choose a family" in result.stdout
+        and "q  install all compatible" in result.stdout
+        and "sub-protocols: qdebug, qmeasure, qbench" in result.stdout
+        and dev_mapping.get("family") == "qdev"
+        and all(key in dev_paths for key in ("bugs", "measure", "bench_dir", "bench"))
+        and (dev / "QAGENTS.md").is_file()
+        and (dev / "QBUGS.md").is_file()
+        and (dev / "QMEASURE.json").is_file()
+        and (dev / "Qbench" / "qbench.json").is_file()
+        and qp(("verify",), dev).returncode == 0,
+        result.stdout + result.stderr,
+    )
+
+    hpc = make_repo("interactive-hpc-none")
+    result = qp(("init", "--interactive"), hpc, input_text="2\n0\n")
+    hpc_mapping = read_json(hpc / ".git" / "qprotocol" / "names.json")
+    hpc_paths = hpc_mapping.get("paths", {})
+    check(
+        "interactive init qhpc none installs core only",
+        result.returncode == 0
+        and "no sub-protocols" in result.stdout
+        and hpc_mapping.get("family") == "qhpc"
+        and "bugs" not in hpc_paths
+        and "measure" not in hpc_paths
+        and (hpc / "QAGENTS.md").is_file()
+        and not (hpc / "QBUGS.md").exists()
+        and qp(("verify",), hpc).returncode == 0,
+        result.stdout + result.stderr,
+    )
+
+    math_repo = make_repo("interactive-math-all")
+    result = qp(("init", "--interactive"), math_repo, input_text="3\nq\n")
+    math_mapping = read_json(math_repo / ".git" / "qprotocol" / "names.json")
+    math_paths = math_mapping.get("paths", {})
+    check(
+        "interactive qmath offers qdebug and qbench only",
+        result.returncode == 0
+        and "QMeasure is not available for QMath" in result.stdout
+        and "sub-protocols: qdebug, qbench" in result.stdout
+        and math_mapping.get("family") == "qmath"
+        and "bugs" in math_paths
+        and "bench_dir" in math_paths
+        and "measure" not in math_paths
+        and (math_repo / "QBUGS.md").is_file()
+        and (math_repo / "Qbench" / "qbench.json").is_file()
+        and not (math_repo / "QMEASURE.json").exists()
+        and qp(("verify",), math_repo).returncode == 0,
+        result.stdout + result.stderr,
+    )
+
+    pick = make_repo("interactive-pick-list")
+    result = qp(("init", "--interactive"), pick, input_text="1\n1,3\n")
+    pick_mapping = read_json(pick / ".git" / "qprotocol" / "names.json")
+    pick_paths = pick_mapping.get("paths", {})
+    check(
+        "interactive init accepts a number list and skips unselected",
+        result.returncode == 0
+        and "bugs" in pick_paths
+        and "bench_dir" in pick_paths
+        and "measure" not in pick_paths
+        and (pick / "QBUGS.md").is_file()
+        and not (pick / "QMEASURE.json").exists()
+        and qp(("verify",), pick).returncode == 0,
+        result.stdout + result.stderr,
+    )
+
+    invalid = make_repo("interactive-invalid")
+    result = qp(("init", "--interactive"), invalid, input_text="4\n2\n5\n2\n")
+    invalid_mapping = read_json(invalid / ".git" / "qprotocol" / "names.json")
+    invalid_paths = invalid_mapping.get("paths", {})
+    check(
+        "interactive invalid entries reprompt and recover",
+        result.returncode == 0
+        and result.stdout.count("invalid choice") >= 2
+        and invalid_mapping.get("family") == "qhpc"
+        and "measure" in invalid_paths
+        and "bugs" not in invalid_paths
+        and "bench_dir" not in invalid_paths
+        and qp(("verify",), invalid).returncode == 0,
+        result.stdout + result.stderr,
+    )
+
+    cancel = make_repo("interactive-cancel-family")
+    result = qp(("init", "--interactive"), cancel, input_text="x\n")
+    check(
+        "interactive x at family menu cancels without writing",
+        result.returncode == 0
+        and "cancelled; nothing written" in result.stdout
+        and not (cancel / "QAGENTS.md").exists()
+        and not (cancel / ".git" / "qprotocol").exists(),
+        result.stdout + result.stderr,
+    )
+
+    cancel2 = make_repo("interactive-cancel-ext")
+    result = qp(("init", "--interactive"), cancel2, input_text="1\nx\n")
+    check(
+        "interactive x at sub-protocol menu cancels without writing",
+        result.returncode == 0
+        and "cancelled; nothing written" in result.stdout
+        and not (cancel2 / "QAGENTS.md").exists()
+        and not (cancel2 / ".git" / "qprotocol").exists(),
+        result.stdout + result.stderr,
+    )
+
+    existing = make_repo("interactive-existing")
+    qp(("init", "qdev"), existing)
+    result = qp(("init", "--interactive"), existing, input_text="q\n")
+    existing_mapping = read_json(existing / ".git" / "qprotocol" / "names.json")
+    existing_paths = existing_mapping.get("paths", {})
+    check(
+        "interactive init on existing layer skips family menu and adds extensions",
+        result.returncode == 0
+        and "layer already installed" in result.stdout
+        and "choose a family" not in result.stdout
+        and "bugs" in existing_paths
+        and "measure" in existing_paths
+        and "bench_dir" in existing_paths
+        and qp(("verify",), existing).returncode == 0,
+        result.stdout + result.stderr,
+    )
+
+    flagged = make_repo("interactive-family-flag")
+    result = qp(("init", "qhpc", "--interactive"), flagged, input_text="1\n")
+    flagged_mapping = read_json(flagged / ".git" / "qprotocol" / "names.json")
+    flagged_paths = flagged_mapping.get("paths", {})
+    check(
+        "init with family and --interactive asks only sub-protocols",
+        result.returncode == 0
+        and "choose a family" not in result.stdout
+        and flagged_mapping.get("family") == "qhpc"
+        and "bugs" in flagged_paths
+        and "measure" not in flagged_paths
+        and qp(("verify",), flagged).returncode == 0,
+        result.stdout + result.stderr,
+    )
+
+    dry = make_repo("interactive-dry-run")
+    result = qp(("init", "--interactive", "--dry-run"), dry, input_text="1\nq\n")
+    check(
+        "interactive init --dry-run writes nothing",
+        result.returncode == 0
+        and "dry-run: would add after init: qdebug, qmeasure, qbench" in result.stdout
+        and not (dry / "QAGENTS.md").exists()
+        and not (dry / ".git" / "qprotocol").exists(),
+        result.stdout + result.stderr,
+    )
 
 
 def test_init_basic():
@@ -2923,6 +3104,7 @@ def main():
 
     try:
         test_cli_basics(outside)
+        test_interactive_init()
         test_init_basic()
         test_dry_run()
         test_collisions()

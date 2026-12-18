@@ -15,6 +15,8 @@ In the project clone:
 qp init qmath
 ```
 
+In a terminal, `qp init` with no family shows the menu for the three families and then for the compatible sub-protocols (`q` installs all compatible); `qp init qmath` skips the menu.
+
 `qp init` writes only the local, ignored Q layer (Qdinger) and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
 
 Then paste this prompt into your agent:
