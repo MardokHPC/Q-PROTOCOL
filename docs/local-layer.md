@@ -81,7 +81,9 @@ The other 15 wrappers only run the delegate hook and return its status (or succe
 
 The rule tells the agent to read `QAGENTS.md` at the repository root before touching any file and to follow its session protocol, routing and verification rules alongside the repository's own `AGENTS.md`. The Cursor file carries a small YAML frontmatter header; a foreign file without the qp marker at that path is skipped instead of overwritten.
 
-`install_qp.py --no-agent-rules` skips writing the rule, and `install_qp.py --rules-only` writes only the rule without building or installing `qp`. To remove the rule, delete the marked block from the config files. Without the rule, the entry ritual in a repository is: run `qp verify`, then open `QAGENTS.md`.
+`install_qp.py --no-agent-rules` skips writing the rule, and `install_qp.py --rules-only` writes only the rule without building or installing `qp` or the family commands. To remove the rule, delete the marked block from the config files. Without the rule, the entry ritual in a repository is: run `qp verify`, then open `QAGENTS.md`.
+
+The same installer also generates the family contract commands `/qdev`, `/qhpc` and `/qmath` from `qp/data/<family>/prompt.txt` for OpenCode (`~/.config/opencode/commands/<family>.md`), Claude Code (`~/.claude/commands/<family>.md`) and Cursor (`~/.cursor/skills/<family>/SKILL.md`), with the checkout path and the current session working directory resolved at install time. They are user-scope files with YAML frontmatter and the qp marker, rewritten when changed and skipped when foreign (no marker); `--no-agent-commands` skips them, and `qp prompt <family>` stays the pasteable fallback.
 
 ## Limits
 

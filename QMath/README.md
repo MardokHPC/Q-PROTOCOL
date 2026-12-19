@@ -19,13 +19,25 @@ In a terminal, `qp init` with no family shows the menu for the three families an
 
 `qp init` writes only the local, ignored Q layer (Qdinger) and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
 
-Then paste this prompt into your agent:
+Then, in the project folder, type this command in your agent (OpenCode, Claude Code or Cursor; installed once by `install_qp.py`):
 
 ```text
-Read the QMath family spec at <Q-PROTOCOL>/QMath/OpenAimer/OpenAimer.md (read-only; ask me for the checkout path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences: the question, or the state of an existing research repository>. Write ONLY QMATHhandoff.md in the project folder (no git writes, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions, then wait for my explicit go. After my go, the main session (not the contract author) runs qp verify.
+/qmath <2-3 sentences: the question, or the state of an existing research repository>
 ```
 
-`qp prompt qmath` prints this prompt.
+`qp prompt qmath` prints the full prompt; paste it into your agent when the command is not installed:
+
+```text
+Read the QMath family spec at <Q-PROTOCOL>/QMath/OpenAimer/OpenAimer.md (read-only; ask me for its
+path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences:
+the question, or the state of an existing research repository>. Write ONLY QMATHhandoff.md in the
+project folder (no git writes, no commit, no code); stop and report in <=10 lines the contract path
+and the 2-3 heaviest decisions, then wait for my explicit go.
+
+After my go, the main session (not the contract author) runs `qp verify` and opens QAGENTS.md before
+the session commits. If qp verify reports a missing layer, run `qp init qmath` first. The local layer
+is ignored through the git exclude block: never force-add Q-prefixed protocol files to git.
+```
 
 ## What comes back
 
