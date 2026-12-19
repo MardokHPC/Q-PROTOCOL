@@ -167,7 +167,7 @@ Already a theorem: `<what>` — `[declared]`, `<source>`. Open: `<what remains>`
 In the canonical flow `qp init qmath` is run before the contract prompt (after `git init -b main`
 and local identity on a new project, or directly in an existing clone); it may already be done,
 and if it is not, the main session runs the commands below after the user's explicit go.
-`<Q-PROTOCOL>` is the path to the Q-PROTOCOL checkout. The layer files are local and excluded from
+`<Q-PROTOKOL>` is the path to the Q-PROTOKOL checkout. The layer files are local and excluded from
 git: `qp init qmath` creates `QAGENTS.md`, `QPROJECT.json` (`protocol` = `Qdinger-1`),
 `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md` (plus `QVERSION` when the project has
 no tracked `VERSION`), and the hook that runs `qp check --staged` on a commit. `QSTATE.md` is not
@@ -180,7 +180,7 @@ pre-commit hook.
 
 ```bash
 cd <folder>
-qp --version                          # prerequisite; if missing: python <Q-PROTOCOL>/install_qp.py
+qp --version                          # prerequisite; if missing: python <Q-PROTOKOL>/install_qp.py
 git init -b main                       # only if the folder is not a git repository
 git config user.name "<Name>"
 git config user.email "<email>"

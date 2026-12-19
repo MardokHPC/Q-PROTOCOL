@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "qprotocol"
+name = "qprotokol"
 version = "0.1.0"
 description = "Local stealth protocol engine (qp) for repositories maintained with AI agents"
 readme = "README.md"

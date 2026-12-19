@@ -31,7 +31,7 @@ Pass every point. If one fails, fix the document — not the checklist.
     warnings, CI matrix, local Q layer names. If one is missing because you did not find it, is it
     written "not declared"?
 15. **M0 is executable without opening other files**: exact commands in `<folder>`: `qp --version`
-    (if missing: `python <Q-PROTOCOL>/install_qp.py` once per user), `git init -b main` if the
+    (if missing: `python <Q-PROTOKOL>/install_qp.py` once per user), `git init -b main` if the
     folder is not a git repository, local `user.name` and noreply `user.email` with the values of
     §8, `qp init qhpc` (the engine is installed once per user/machine; no protocol script or file
     is created inside the repository), `qp verify` exits 0; existing repository: `qp init qhpc`

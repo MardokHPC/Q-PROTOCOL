@@ -14,7 +14,7 @@ Pass every point. If one fails, fix the document — not the checklist.
 8. **§6 separates the three levels** — proof (human or formal), certified computation, numerical evidence (never a proof) — and, where there is computation, has at least one negative test that must fail and an independent oracle.
 9. **Every number** is a `QSTATE.md` data row or "measured in P-xx" until the row is added; no invented number, no "about".
 10. **§7 has the complete M0** with exact commands in `<folder>`: `qp --version` prerequisite
-    (`python <Q-PROTOCOL>/install_qp.py` once per user), `git init -b main` if needed, local
+    (`python <Q-PROTOKOL>/install_qp.py` once per user), `git init -b main` if needed, local
     `git config user.name` and `user.email`, `qp init qmath --name <project>`, `qp verify` exits 0
     (mapping and layer files present, layer ignored by the anchored block and not tracked or
     staged, hook active, state consistent via `qp check`); for an existing repository only

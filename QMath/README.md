@@ -7,7 +7,7 @@ When not: general software repositories use [QDev](../QDev/README.md); GPU / HPC
 
 ## Start here
 
-`qp` is installed once per user or machine from a Q-PROTOCOL checkout (`python install_qp.py`; check with `qp --version`). For a new project, run `git init -b main` and set the local git identity first; on an existing clone go straight to `qp init`.
+`qp` is installed once per user or machine from a Q-PROTOKOL checkout (`python install_qp.py`; check with `qp --version`). For a new project, run `git init -b main` and set the local git identity first; on an existing clone go straight to `qp init`.
 
 In the project clone:
 
@@ -28,7 +28,7 @@ Then, in the project folder, type this command in your agent (OpenCode, Claude C
 `qp prompt qmath` prints the full prompt; paste it into your agent when the command is not installed:
 
 ```text
-Read the QMath family spec at <Q-PROTOCOL>/QMath/OpenAimer/OpenAimer.md (read-only; ask me for its
+Read the QMath family spec at <Q-PROTOKOL>/QMath/OpenAimer/OpenAimer.md (read-only; ask me for its
 path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences:
 the question, or the state of an existing research repository>. Write ONLY QMATHhandoff.md in the
 project folder (no git writes, no commit, no code); stop and report in <=10 lines the contract path
@@ -45,7 +45,7 @@ is ignored through the git exclude block: never force-add Q-prefixed protocol fi
 
 ## Entry ritual
 
-`QAGENTS.md` is local and is not auto-read by frameworks unless the global Q-PROTOCOL auto-discovery rule is installed: `install_qp.py` adds it to the OpenCode, Claude Code and Cursor user configs (`--no-agent-rules` skips it). Without that rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+`QAGENTS.md` is local and is not auto-read by frameworks unless the global Q-PROTOKOL auto-discovery rule is installed: `install_qp.py` adds it to the OpenCode, Claude Code and Cursor user configs (`--no-agent-rules` skips it). Without that rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
 
 ## Existing repository
 

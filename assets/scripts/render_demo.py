@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the Q-PROTOCOL P1 assets from real qp output.
+"""Regenerate the Q-PROTOKOL P1 assets from real qp output.
 
 Outputs:
   assets/hero/hero.gif            960x480, 10 fps, 9.0 s, loop, opaque palette
@@ -13,7 +13,7 @@ the command that ran. Temporary absolute paths are sanitized to ~ and
 ~/demo-repo before drawing. Commit dates and git config are pinned so the
 transcript and frames are deterministic.
 
-Pillow is used only to render these images; it is not a Q-PROTOCOL dependency.
+Pillow is used only to render these images; it is not a Q-PROTOKOL dependency.
 Install it into a temporary directory (never add it to pyproject.toml):
 
     python -m pip install --target <temp>/qp-pillow pillow
@@ -925,7 +925,7 @@ def render_social(path, posters_dir=None):
     img.paste(stamp, (W - margin - stamp.width + 4, 22), stamp)
 
     # Wordmark: cyan misregistration under crisp white print.
-    wordmark = "Q-PROTOCOL"
+    wordmark = "Q-PROTOKOL"
     size = 172
     max_word_w = W - 2 * margin - 8
     while True:
@@ -1189,7 +1189,7 @@ def check_assets(out_dir):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Render Q-PROTOCOL demo assets from real qp output.")
+    parser = argparse.ArgumentParser(description="Render Q-PROTOKOL demo assets from real qp output.")
     parser.add_argument(
         "--output-dir",
         default=str(REPO_ROOT / "assets"),
