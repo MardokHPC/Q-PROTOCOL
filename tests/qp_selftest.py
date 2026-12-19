@@ -244,6 +244,25 @@ def remove_tree(path):
         shutil.rmtree(path, onerror=force)
 
 
+def parse_frontmatter(text):
+    if not text.startswith("---\n"):
+        return None
+    end = text.find("\n---\n", 4)
+    if end == -1:
+        return None
+    fields = {}
+    for line in text[4:end].splitlines():
+        if not line.strip():
+            continue
+        if ":" not in line or line[0].isspace():
+            return None
+        key, value = line.split(":", 1)
+        if not key or not value.strip() or key in fields:
+            return None
+        fields[key] = value.strip()
+    return fields
+
+
 # --------------------------------------------------------------------------- CLI
 
 
@@ -1682,6 +1701,7 @@ def test_install_and_launchers():
         and "--bin-dir" in result.stdout
         and "--data-dir" in result.stdout
         and "--no-agent-rules" in result.stdout
+        and "--no-agent-commands" in result.stdout
         and "--rules-only" in result.stdout,
         result.stdout[:200],
     )
@@ -1915,6 +1935,9 @@ def test_install_and_launchers():
         and (rules_home / ".config" / "opencode" / "AGENTS.md").is_file()
         and (rules_home / ".claude" / "CLAUDE.md").is_file()
         and (rules_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc").is_file()
+        and not (rules_home / ".config" / "opencode" / "commands").exists()
+        and not (rules_home / ".claude" / "commands").exists()
+        and not (rules_home / ".cursor" / "skills").exists()
         and not (BASE / "inst-rules-only").exists(),
         rules_only.stdout + rules_only.stderr,
     )
@@ -2047,6 +2070,223 @@ def test_install_and_launchers():
         and built_version.returncode == 0
         and "qp 0.1.0" in built_version.stdout,
         build.stdout + build.stderr,
+    )
+
+
+# ------------------------------------------------------- agent command files
+
+
+def test_install_agent_commands():
+    home = BASE / "commands-home"
+    bin_dir = BASE / "commands-bin"
+    data_dir = BASE / "commands-data"
+    install_cmd = [
+        PY,
+        str(REPO / "install_qp.py"),
+        "--bin-dir",
+        str(bin_dir),
+        "--data-dir",
+        str(data_dir),
+        "--home",
+        str(home),
+    ]
+    first = subprocess.run(
+        install_cmd,
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    families = (
+        ("qdev", "QDev/MrNavigator/MrNavigator.md", "QDev contract prompt (MrNavigator)"),
+        ("qhpc", "QHPC/MrContract/MrContract.md", "QHPC contract prompt (MrContract)"),
+        ("qmath", "QMath/OpenAimer/OpenAimer.md", "QMath contract prompt (OpenAimer)"),
+    )
+    paths = {}
+    for family, _spec, _description in families:
+        paths[family] = {
+            "opencode": home / ".config" / "opencode" / "commands" / (family + ".md"),
+            "claude": home / ".claude" / "commands" / (family + ".md"),
+            "cursor": home / ".cursor" / "skills" / family / "SKILL.md",
+        }
+    all_files = [p for group in paths.values() for p in group.values()]
+    check(
+        "install_qp writes nine agent command files",
+        first.returncode == 0
+        and len(all_files) == 9
+        and all(p.is_file() for p in all_files)
+        and "agent command wrote:" in first.stdout,
+        first.stdout + first.stderr,
+    )
+    checkout = REPO.resolve().as_posix()
+    frontmatter_problems = []
+    marker_problems = []
+    placeholder_problems = []
+    spec_problems = []
+    guard_problems = []
+    shell_problems = []
+    args_problems = []
+    cursor_problems = []
+    description_problems = []
+    for family, spec_rel, description in families:
+        spec_path = REPO.resolve() / spec_rel
+        if not spec_path.is_file():
+            spec_problems.append("missing spec %s" % spec_path)
+        expected_path = checkout + "/" + spec_rel
+        for tool, path in paths[family].items():
+            if not path.is_file():
+                continue
+            text = read_text(path)
+            fields = parse_frontmatter(text)
+            if fields is None:
+                frontmatter_problems.append("%s %s" % (family, tool))
+            else:
+                if fields.get("description") != description:
+                    description_problems.append("%s %s" % (family, tool))
+                if tool == "opencode":
+                    if "disable-model-invocation" in fields or "name" in fields or "paths" in fields:
+                        frontmatter_problems.append("%s %s extra fields" % (family, tool))
+                elif tool == "claude":
+                    if fields.get("disable-model-invocation") != "true":
+                        frontmatter_problems.append("%s %s disable" % (family, tool))
+                    if "name" in fields or "paths" in fields:
+                        frontmatter_problems.append("%s %s fields" % (family, tool))
+                else:
+                    if fields.get("name") != family or fields.get("disable-model-invocation") != "true":
+                        frontmatter_problems.append("%s %s fields" % (family, tool))
+            if "qp agent commands - generated by install_qp.py" not in text:
+                marker_problems.append("%s %s" % (family, tool))
+            for token in ("<Q-PROTOCOL>", "<folder>", "<2-3 sentences"):
+                if token in text:
+                    placeholder_problems.append("%s %s %s" % (family, tool, token))
+            if expected_path not in text or not spec_path.is_file():
+                spec_problems.append("%s %s" % (family, tool))
+            if "ask me for 2-3 sentences and stop" not in text:
+                guard_problems.append("%s %s" % (family, tool))
+            if "!`" in text or "```!" in text:
+                shell_problems.append("%s %s" % (family, tool))
+            if tool in ("opencode", "claude"):
+                if "$ARGUMENTS" not in text:
+                    args_problems.append("%s %s missing" % (family, tool))
+            else:
+                if "$ARGUMENTS" in text:
+                    args_problems.append("%s %s present" % (family, tool))
+                if (
+                    "I wrote in my message after /%s" % family not in text
+                    or "after `/%s`" % family not in text
+                ):
+                    cursor_problems.append("%s %s" % (family, tool))
+    check("agent command frontmatter is first line and valid", not frontmatter_problems, frontmatter_problems)
+    check("agent command descriptions set", not description_problems, description_problems)
+    check("agent command generated marker present", not marker_problems, marker_problems)
+    check("agent commands resolve placeholders", not placeholder_problems, placeholder_problems)
+    check("agent command spec path resolves to a real file", not spec_problems, spec_problems)
+    check("agent command empty-idea guard present", not guard_problems, guard_problems)
+    check("agent commands have no shell blocks", not shell_problems, shell_problems)
+    check("$ARGUMENTS only in OpenCode and Claude commands", not args_problems, args_problems)
+    check("Cursor command cites the user message after the command", not cursor_problems, cursor_problems)
+
+    before = {str(p): p.read_bytes() for p in all_files}
+    second = subprocess.run(
+        install_cmd,
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    check(
+        "second install_qp keeps agent commands up to date",
+        second.returncode == 0
+        and all(p.read_bytes() == before[str(p)] for p in all_files if p.is_file())
+        and "agent command up to date:" in second.stdout,
+        second.stdout + second.stderr,
+    )
+
+    stale = paths["qdev"]["claude"]
+    write_file(stale, read_text(stale) + "\nstale edit\n")
+    repaired = subprocess.run(
+        install_cmd,
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    check(
+        "marked agent command with stale content is rewritten",
+        repaired.returncode == 0
+        and stale.read_bytes() == before[str(stale)]
+        and "agent command wrote:" in repaired.stdout,
+        repaired.stdout + repaired.stderr,
+    )
+
+    foreign_home = BASE / "commands-foreign-home"
+    foreign_path = foreign_home / ".config" / "opencode" / "commands" / "qdev.md"
+    write_file(foreign_path, "# hand written command\nkeep me\n")
+    foreign = subprocess.run(
+        [
+            PY,
+            str(REPO / "install_qp.py"),
+            "--bin-dir",
+            str(BASE / "commands-foreign-bin"),
+            "--data-dir",
+            str(BASE / "commands-foreign-data"),
+            "--home",
+            str(foreign_home),
+        ],
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    check(
+        "foreign agent command without marker is skipped",
+        foreign.returncode == 0
+        and read_text(foreign_path) == "# hand written command\nkeep me\n"
+        and "skipped" in foreign.stdout
+        and (foreign_home / ".claude" / "commands" / "qdev.md").is_file()
+        and (foreign_home / ".cursor" / "skills" / "qdev" / "SKILL.md").is_file(),
+        foreign.stdout + foreign.stderr,
+    )
+
+    no_commands_home = BASE / "commands-off-home"
+    off = subprocess.run(
+        [
+            PY,
+            str(REPO / "install_qp.py"),
+            "--bin-dir",
+            str(BASE / "commands-off-bin"),
+            "--data-dir",
+            str(BASE / "commands-off-data"),
+            "--home",
+            str(no_commands_home),
+            "--no-agent-commands",
+        ],
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    check(
+        "install_qp --no-agent-commands skips commands and keeps rules",
+        off.returncode == 0
+        and (no_commands_home / ".config" / "opencode" / "AGENTS.md").is_file()
+        and (no_commands_home / ".claude" / "CLAUDE.md").is_file()
+        and (no_commands_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc").is_file()
+        and not (no_commands_home / ".config" / "opencode" / "commands").exists()
+        and not (no_commands_home / ".claude" / "commands").exists()
+        and not (no_commands_home / ".cursor" / "skills").exists()
+        and "agent command" not in off.stdout,
+        off.stdout + off.stderr,
     )
 
 
@@ -3218,6 +3458,7 @@ def main():
         test_extension_lifecycle()
         test_worktree_extensions()
         test_install_and_launchers()
+        test_install_agent_commands()
     finally:
         pass
 

@@ -23,7 +23,9 @@ Then, inside your project's git repository (for a new project: `git init -b main
 
 ```bash
 qp init qdev            # or omit the family in a terminal for the interactive menu
-qp prompt qdev          # paste the printed prompt into your agent
+qp prompt qdev          # fallback: paste the printed prompt into your agent
+# with the family commands installed, type in your agent in this project folder:
+#   /qdev <2-3 sentences: the idea, or the state of an existing repository>
 # after your go:
 qp verify
 ```
@@ -32,6 +34,7 @@ The contract author writes the family contract and stops. After your go the main
 
 - **Windows:** the launcher is written to `~/.local/bin` as `qp.cmd`; add that folder to your `PATH`.
 - **Auto-discovery:** `install_qp.py` writes the rule by default to the OpenCode, Claude Code and Cursor user configs as a marked block (`<!-- qp:auto-discovery:begin -->` ... `<!-- qp:auto-discovery:end -->`). `--no-agent-rules` skips it; `--rules-only` applies only the rule; to remove it, delete the marked block.
+- **Family commands:** the same install writes `/qdev`, `/qhpc` and `/qmath` (user scope, OpenCode, Claude Code and Cursor) so you can type `/<family> <2-3 sentences>` in the project folder instead of pasting the prompt; `--no-agent-commands` skips them, and `qp prompt <family>` remains the fallback.
 - **Other installers:** `uv tool install .` and `pipx install .` work from this checkout, but may need network access for the build backend. "No network" applies to `install_qp.py` and the checks.
 
 ## Why it exists
@@ -73,7 +76,7 @@ QDev, QHPC and QMath are three separate families, each with its own memory core,
 | GPU / HPC software | QHPC: QMan + MrContract | `QHPChandoff.md` | [QHPC/README.md](QHPC/README.md) |
 | mathematical and theoretical research | QMath: Qdinger + OpenAimer | `QMATHhandoff.md` | [QMath/README.md](QMath/README.md) |
 
-Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then paste the contract prompt into your agent. Pick one family per repository; one memory core per layer.
+Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then type `/qdev`, `/qhpc` or `/qmath` with 2-3 sentences in your agent (the installer writes the user-scope commands), or paste the prompt printed by `qp prompt <family>`. Pick one family per repository; one memory core per layer.
 
 ## Extensions after the core
 
