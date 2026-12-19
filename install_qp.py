@@ -79,7 +79,7 @@ def _rule_content(path, header=""):
         after = end + len(AUTO_RULE_END)
         if after < len(text) and text[after] == "\n":
             after += 1
-        return text[:begin] + block + text[after:]
+        return (header if header else text[:begin]) + block + text[after:]
     return (header + block) if header else block
 
 

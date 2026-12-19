@@ -1941,6 +1941,56 @@ def test_install_and_launchers():
         and not (BASE / "inst-rules-only").exists(),
         rules_only.stdout + rules_only.stderr,
     )
+    old_header_home = BASE / "cursor-old-header-home"
+    old_header_rule = old_header_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc"
+    current_rule_text = read_text(cursor_rule)
+    old_rule_text = current_rule_text.replace(
+        "description: Q-PROTOKOL local layer auto-discovery",
+        "description: Q-PROTOCOL local layer auto-discovery",
+        1,
+    )
+    write_file(old_header_rule, old_rule_text)
+    header_cmd = [
+        PY,
+        str(REPO / "install_qp.py"),
+        "--rules-only",
+        "--home",
+        str(old_header_home),
+    ]
+    header_fix = subprocess.run(
+        header_cmd,
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    check(
+        "install_qp rewrites a Cursor rule with an old header",
+        header_fix.returncode == 0
+        and old_rule_text != current_rule_text
+        and old_header_rule.read_bytes() == cursor_bytes
+        and "Q-PROTOCOL" not in read_text(old_header_rule)
+        and "auto-discovery wrote:" in header_fix.stdout,
+        header_fix.stdout + header_fix.stderr,
+    )
+    header_again = subprocess.run(
+        header_cmd,
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    check(
+        "Cursor rule header rewrite is idempotent",
+        header_again.returncode == 0
+        and old_header_rule.read_bytes() == cursor_bytes
+        and "up to date" in header_again.stdout,
+        header_again.stdout + header_again.stderr,
+    )
 
     repo_zip = make_repo("project-zipapp")
     zip_init = subprocess.run(
