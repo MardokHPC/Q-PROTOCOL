@@ -1,4 +1,4 @@
-# The local Q-PROTOCOL layer
+# The local Q-PROTOKOL layer
 
 `qp init <family>` creates a local, private layer of Q-prefixed files in the working tree of one clone or linked worktree. The files are ignored by git through a marked block in `<git-common-dir>/info/exclude`, never tracked or committed, and do not exist in other clones or for collaborators. `qp` itself is installed once per user from this checkout; the layer is created only when you run `qp init` in a repository.
 
@@ -71,7 +71,7 @@ The other 15 wrappers only run the delegate hook and return its status (or succe
 
 ## Auto-discovery and removal
 
-`install_qp.py` writes the Q-PROTOCOL auto-discovery rule into the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`) as an additive, idempotent marked block:
+`install_qp.py` writes the Q-PROTOKOL auto-discovery rule into the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`) as an additive, idempotent marked block:
 
 ```text
 <!-- qp:auto-discovery:begin -->

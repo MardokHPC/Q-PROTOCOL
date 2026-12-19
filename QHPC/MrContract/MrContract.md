@@ -47,7 +47,7 @@ Look for `_progress.md`, learnings and decisions in the project's notes or memor
 the record of traps already paid for. If there is no such material, skip this source and say so in §0.
 
 **4. The protocol files: `suite.md`, `template.md`, `checklist.md`.**
-Read them before writing from the Q-PROTOCOL checkout, in `QHPC/MrContract/`. `suite.md` contains
+Read them before writing from the Q-PROTOKOL checkout, in `QHPC/MrContract/`. `suite.md` contains
 the invariants, `template.md` the sections, `checklist.md` the final self-check.
 
 ---
@@ -127,8 +127,8 @@ is not a review and is never presented as one, and the fallback is never silent.
   `qp init qhpc` and `qp verify` only. M0 makes no commit of its own: the first normal project
   commit happens through the pre-commit hook when there is something to commit. The green criterion
   is `qp verify` exiting 0 and written next to the commands. The engine `qp` is installed once per
-  user/machine from a Q-PROTOCOL checkout (`python <Q-PROTOCOL>/install_qp.py`; check with
-  `qp --version`) and nothing from Q-PROTOCOL is copied into the repository.
+  user/machine from a Q-PROTOKOL checkout (`python <Q-PROTOKOL>/install_qp.py`; check with
+  `qp --version`) and nothing from Q-PROTOKOL is copied into the repository.
 - **M0 is executed by the main session, not by the contract author**, after the user's explicit go;
   the author writes the M0 block into the contract and stops. In the canonical flow `qp init qhpc`
   may already be done before the contract prompt (after `git init -b main` and local identity on a

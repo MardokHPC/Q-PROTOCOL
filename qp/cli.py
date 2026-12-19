@@ -138,7 +138,7 @@ def _compatible_extensions(family):
 
 
 def _choose_family():
-    print("Q-PROTOCOL — choose a family:")
+    print("Q-PROTOKOL — choose a family:")
     for number, family, label in FAMILY_LABELS:
         print("  %s  %-5s %s" % (number, family, label))
     print("  x  cancel")

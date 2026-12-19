@@ -36,7 +36,7 @@ Pass every point. If one fails, fix the document — not the checklist.
     lint/test commands, CI matrix. If one is missing because you did not find it, is it written
     "not declared"?
 16. **M0 is executable without opening other files**: exact commands in `<folder>`: `qp --version`
-    (if missing: `python <Q-PROTOCOL>/install_qp.py` once per user), `git init -b main` if the folder
+    (if missing: `python <Q-PROTOKOL>/install_qp.py` once per user), `git init -b main` if the folder
     is not a repository, local `user.name` and noreply `user.email` with the values of §8,
     `qp init qdev --name <project>` (keeps an existing `QDEVhandoff.md`, never overwrites it; existing
     repository: `qp init qdev --name <project>` and `qp verify` only), `qp verify`; and

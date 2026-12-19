@@ -46,7 +46,7 @@ Look for `_progress.md`, learnings and decisions in the project's notes or memor
 the record of traps already paid for. If there is no such material, skip this source and say so in §0.
 
 **4. The protocol files: `suite.md`, `template.md`, `checklist.md`.**
-Read them before writing from the Q-PROTOCOL checkout — `QDev/MrNavigator/suite.md`,
+Read them before writing from the Q-PROTOKOL checkout — `QDev/MrNavigator/suite.md`,
 `QDev/MrNavigator/template.md`, `QDev/MrNavigator/checklist.md` — read-only; do not copy them into
 the project. `suite.md` contains the invariants, `template.md` the sections, `checklist.md` the
 final self-check.
@@ -132,8 +132,8 @@ is not a review and is never presented as one, and the fallback is never silent.
   with name and email, `qp init qdev --name <project>`, `qp verify`; for an existing repository
   `qp init qdev --name <project>` and `qp verify` only. M0 makes no commit of its own: the first
   normal project commit happens through the pre-commit hook when there is something to commit.
-  `qp` is installed once per user or machine from a Q-PROTOCOL checkout
-  (`python <Q-PROTOCOL>/install_qp.py`); the block checks `qp --version` as a prerequisite and
+  `qp` is installed once per user or machine from a Q-PROTOKOL checkout
+  (`python <Q-PROTOKOL>/install_qp.py`); the block checks `qp --version` as a prerequisite and
   installs nothing itself. The green criterion is `qp verify` exiting 0 (three lines: mapping
   coherent and files present, every layer path ignored by the anchored block and untracked, hook
   active and state consistent) and no layer path tracked.

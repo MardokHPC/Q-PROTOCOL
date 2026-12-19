@@ -84,9 +84,9 @@ least one milestone is a *gate*: if it fails, the project changes shape.
 The first row is always **M0 — install the protocol** (~15 min). In the canonical flow `qp init
 qhpc` is run before the contract prompt (after `git init -b main` and local identity on a new
 project, or directly in an existing clone); it may already be done, and if it is not, the main
-session runs the commands below after the user's explicit go. `<Q-PROTOCOL>` is the path to the
-Q-PROTOCOL checkout. The engine `qp` is installed once per user/machine (`python
-<Q-PROTOCOL>/install_qp.py`; check with `qp --version`); nothing from Q-PROTOCOL is copied into the
+session runs the commands below after the user's explicit go. `<Q-PROTOKOL>` is the path to the
+Q-PROTOKOL checkout. The engine `qp` is installed once per user/machine (`python
+<Q-PROTOKOL>/install_qp.py`; check with `qp --version`); nothing from Q-PROTOKOL is copied into the
 repository. `qp init` chains to any existing hooks setup (previous `core.hooksPath` or the default
 hooks directory) and never disables it. The contract author writes only `QHPChandoff.md` and stops,
 and after the user's explicit go the main session runs `qp verify` (and `qp init qhpc` only if the
@@ -98,7 +98,7 @@ and `qp verify` only.
 
 ```bash
 cd <folder>
-qp --version                          # prerequisite; if missing: python <Q-PROTOCOL>/install_qp.py
+qp --version                          # prerequisite; if missing: python <Q-PROTOKOL>/install_qp.py
 git init -b main                       # only if the folder is not a git repository
 git config user.name "<Name>"
 git config user.email "<id>+<handle>@users.noreply.github.com>"
@@ -177,7 +177,7 @@ dependencies, premature optimizations, PRs).
 
 Copyable block with: **M0 as the first step only if the local layer is absent** — the exact
 commands of §7 (in `<folder>`: `qp --version` (installed once per user:
-`python <Q-PROTOCOL>/install_qp.py`), `git init -b main` if needed, local `user.name` and noreply
+`python <Q-PROTOKOL>/install_qp.py`), `git init -b main` if needed, local `user.name` and noreply
 `user.email` with the §8 values, `qp init qhpc`, `qp verify` must exit 0; existing repository:
 `qp init qhpc` and `qp verify` only; in the canonical flow `qp init qhpc` may already be done
 before the contract prompt). Then the **entry ritual** — run `qp verify` and open `QAGENTS.md`

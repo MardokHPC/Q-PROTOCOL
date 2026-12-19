@@ -1,6 +1,6 @@
-# Q-PROTOCOL
+# Q-PROTOKOL
 
-Q-PROTOCOL is a local work protocol for coding agents: a written contract before code, a commit gate at commit time, and a private layer that never enters git. For developers working on repositories with coding agents.
+Q-PROTOKOL is a local work protocol for coding agents: a written contract before code, a commit gate at commit time, and a private layer that never enters git. For developers working on repositories with coding agents.
 
 > **Your agent is a smooth-talking corpo liar. Arm your Git to shoot down the BS. No proof, no commit.**
 
@@ -13,8 +13,8 @@ Q-PROTOCOL is a local work protocol for coding agents: a written contract before
 ## Quickstart
 
 ```bash
-git clone https://github.com/MardokHPC/Q-PROTOCOL.git
-cd Q-PROTOCOL
+git clone https://github.com/MardokHPC/Q-PROTOKOL.git
+cd Q-PROTOKOL
 python install_qp.py
 qp --version
 ```
@@ -39,7 +39,7 @@ The contract author writes the family contract and stops. After your go the main
 
 ## Why it exists
 
-| Agent failure mode | What Q-PROTOCOL adds |
+| Agent failure mode | What Q-PROTOKOL adds |
 |---|---|
 | Skips verification and reports success | `qp verify` and `qp check` validate the installation and the declared state; failures return a non-zero exit code |
 | Starts coding with no contract | `qp prompt <family>` gives the contract author prompt; the contract is written before code and checked after your go |

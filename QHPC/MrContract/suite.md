@@ -150,7 +150,7 @@ reproduces it. **No number without an artifact.**
 
 ## Protocol layer and verification
 
-- **Install once, data local**: `qp` is installed once per user/machine from a Q-PROTOCOL checkout
+- **Install once, data local**: `qp` is installed once per user/machine from a Q-PROTOKOL checkout
   (`python install_qp.py`; check with `qp --version`) and never copied into the repository. For a
   new project run `git init -b main` with a local git identity, then `qp init qhpc`; in an existing
   clone run `qp init qhpc` only. It creates the local Q layer (`QAGENTS.md`, `QPROJECT.json`,

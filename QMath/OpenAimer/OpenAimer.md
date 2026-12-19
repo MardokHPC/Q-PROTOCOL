@@ -24,7 +24,7 @@ and is never published.
 
 ## Sources (read them, do not recall them)
 
-Paths below are relative to the Q-PROTOCOL repository root; resolve them against your checkout if you run from elsewhere. They are read-only.
+Paths below are relative to the Q-PROTOKOL repository root; resolve them against your checkout if you run from elsewhere. They are read-only.
 
 **0. Template and checklist — always, before writing.**
 - `QMath/OpenAimer/template.md` — the §0–§14 skeleton.

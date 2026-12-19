@@ -56,7 +56,7 @@ or tracked). On contradiction the contract wins on decisions and scope (unless a
 
 ## How to install
 
-`qp` is the protocol engine, installed once per user/machine from a Q-PROTOCOL checkout
+`qp` is the protocol engine, installed once per user/machine from a Q-PROTOKOL checkout
 (`python install_qp.py`; check with `qp --version`); nothing is copied into a project, and there is
 no package manager or PyPI requirement. In a project folder that is a git repository (`qp`
 anchors to the repository toplevel and works from subfolders; outside a repository it refuses with
@@ -119,7 +119,7 @@ qp init qmath [--name <project>] [--dry-run]
   Shared exclude entries and the hook stay while another installed worktree exists; when the
   last layer leaves, the previous local `core.hooksPath` value is restored (or unset). `qp prompt
   qmath` prints the contract prompt for the family.
-- **Entry ritual.** `QAGENTS.md` is local; agents read it automatically when the global Q-PROTOCOL
+- **Entry ritual.** `QAGENTS.md` is local; agents read it automatically when the global Q-PROTOKOL
   auto-discovery rule is installed (`install_qp.py` wires OpenCode, Claude Code and Cursor). Without
   that rule, run `qp verify` and open `QAGENTS.md` at the start of a session; prompts and the family
   landing say so.

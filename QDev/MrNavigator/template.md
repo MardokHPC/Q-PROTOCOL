@@ -83,8 +83,8 @@ its subtotal. Explicit progress rule: no milestone is closed with red tests or u
 least one milestone is a *gate*: if it fails, the project changes shape.
 
 The first row is always **M0 — install the protocol** (~15 min). Run it in `<folder>`;
-`<Q-PROTOCOL>` is the path to the Q-PROTOCOL checkout. `qp` is installed once per user or machine
-(`python <Q-PROTOCOL>/install_qp.py`; check with `qp --version`); M0 initializes the local layer
+`<Q-PROTOKOL>` is the path to the Q-PROTOKOL checkout. `qp` is installed once per user or machine
+(`python <Q-PROTOKOL>/install_qp.py`; check with `qp --version`); M0 initializes the local layer
 in this clone and never tracks a protocol file. `qp init` chains to any existing hooks setup
 (previous `core.hooksPath` or the default hooks directory) and never disables it. In the
 canonical flow `qp init qdev` may already be done before the contract prompt: the contract author
@@ -98,7 +98,7 @@ hook chain. `QSTATE.md` is not created by init: it appears with the first measur
 
 ```bash
 cd <folder>
-qp --version                          # prerequisite; if missing: python <Q-PROTOCOL>/install_qp.py
+qp --version                          # prerequisite; if missing: python <Q-PROTOKOL>/install_qp.py
 git init -b main                      # only if the folder is not a git repository
 git config user.name "<Name>"
 git config user.email "<id>+<handle>@users.noreply.github.com>"
@@ -186,7 +186,7 @@ dependencies, premature optimizations, PRs).
 
 Copyable block with: **M0 as the first step only if the local layer is absent** — the exact
 commands of §7 in `<folder>`: `qp --version` (installed once per user:
-`python <Q-PROTOCOL>/install_qp.py`), `git init -b main` if the folder is not a repository, local
+`python <Q-PROTOKOL>/install_qp.py`), `git init -b main` if the folder is not a repository, local
 `user.name` and noreply `user.email`, `qp init qdev --name <project>`, `qp verify` must exit 0 with
 its three lines (existing repository: `qp init qdev --name <project>` and `qp verify` only; in the
 canonical flow `qp init qdev` may already be done before the contract prompt). Then the **entry

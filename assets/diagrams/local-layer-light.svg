@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
-  <title id="title">Q-PROTOCOL local layer and commit gate (light)</title>
+  <title id="title">Q-PROTOKOL local layer and commit gate (light)</title>
   <desc id="desc">Tracked project files live in the repository next to a dashed ignored local layer of Q-prefixed files. The index and commit contain no Q files. The info/exclude block ignores the layer. Hooks in the git common dir run the delegate hook first and then qp check --staged before commit. A mirror in the git dir supports qp restore. Three family cards show QDev, QHPC and QMath.</desc>
   <defs>
     <marker id="arrowMuted" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
@@ -11,7 +11,7 @@
     </marker>
   </defs>
   <rect width="960" height="430" fill="#FFFFFF"/>
-  <text x="24" y="30" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700">Q-PROTOCOL local layer and commit gate</text>
+  <text x="24" y="30" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700">Q-PROTOKOL local layer and commit gate</text>
 
   <rect x="24" y="50" width="448" height="222" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="40" y="74" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">repository working tree</text>
