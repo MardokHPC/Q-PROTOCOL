@@ -8,7 +8,7 @@ Q-PROTOCOL is a local work protocol for coding agents: a written contract before
 
 <img src="assets/hero/hero.gif" width="880" alt="Terminal recording of qp init, qp verify and git status in a temporary repository, showing the Q-prefixed protocol files staying out of git.">
 
-*Recording in a temporary repository: `qp init qdev`, `qp verify` and `git status` show the local layer ignored and the tracked tree clean.*
+*Recorded in a temporary repository: `qp init qdev` creates the ignored local layer, `qp verify` passes every check, and `git status --short` stays empty — clean, no `Q*` files tracked.*
 
 ## Quickstart
 
@@ -106,7 +106,7 @@ flowchart LR
 
 <img src="assets/hero/gate.gif" width="880" alt="Terminal recording of a git commit blocked by the pre-commit hook running qp check --staged, then passing after the declared state is fixed.">
 
-*Recording of the hook gate: a commit that violates the declared state is blocked by `qp check --staged`; after the state is fixed the commit passes, with existing hooks chained first.*
+*The gate bites: `git add -f QAGENTS.md` trips `qp check --staged` and the pre-commit hook blocks the commit (`FAIL layer path tracked`); after `git reset -q QAGENTS.md` and staging only `app.py`, the commit passes.*
 
 ## Proof
 
