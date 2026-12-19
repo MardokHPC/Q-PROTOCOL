@@ -118,15 +118,15 @@ python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; 
 
 ## Honest limits
 
-- The layer is per clone or linked worktree and is not shared with collaborators or other clones.
-- `git clean -fdx` and `git clean -fdX` remove ignored files, including the layer; a mirror under `<gitdir>/qprotocol/layer/` keeps a copy, and `qp restore` brings missing layer files back.
-- `--no-verify` is a local choice and is not recorded anywhere.
-- If another tool overwrites `core.hooksPath`, `qp verify` fails; rerun `qp init <family>` to re-chain.
-- One memory core per layer; `qp init` refuses a different family until the layer is removed.
-- QMeasure is not compatible with QMath.
-- To change family, remove the layer with `qp uninstall --force`, then run `qp init <new family>`.
-- `qp uninstall` does not remove a handoff contract that lacks the protocol marker.
-- The self-test takes about 2 minutes on Windows.
+- This is your rig, not a shared mainframe. The layer lives per clone or linked worktree. Nobody else sees it, and your collaborators won't magically inherit your discipline.
+- `git clean -fdx` and `git clean -fdX` will zero out your ignored files, layer included. A backup mirror sits in `<gitdir>/qprotocol/layer/` — run `qp restore` to drag your files back from the dead.
+- `--no-verify` is always on the table. I put a gun in your hand, you pull the trigger. If you bypass the hook, it's your mess and nobody logs it.
+- Another tool hijacks `core.hooksPath`? `qp verify` calls it out. Run `qp init <family>` again to re-chain the hook and take back control.
+- One core per layer, period. Try to install a second family on top and `qp init` will slam the door until you wipe the first one.
+- QMeasure doesn't touch QMath. Qdinger already polices its own `QSTATE.md` rows—no redundant middlemen.
+- Want to switch families? Burn the old one down first. Run `qp uninstall --force`, then `qp init <new family>`.
+- `qp uninstall` won't touch a handoff contract without the protocol marker. If I didn't stamp it, I'm not killing it.
+- The self-test drags on for ~2 minutes on Windows. Grab a drink while it runs.
 
 ## Requirements, license and docs
 
