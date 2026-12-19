@@ -116,7 +116,7 @@ python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; 
 
 `qp check` and `qp verify` exit `0` when consistent, `1` on a violation, and `2` on a configuration error or a missing layer. `qp status` exits `0` when the layer is present and `2` when absent. The checks validate declarations, ignore/hook integrity and the declared state; they never run your tests or benchmarks.
 
-## Honest limits
+## Things to keep in mind
 
 - This is your rig, not a shared mainframe. The layer lives per clone or linked worktree. Nobody else sees it, and your collaborators won't magically inherit your discipline.
 - `git clean -fdx` and `git clean -fdX` will zero out your ignored files, layer included. A backup mirror sits in `<gitdir>/qprotocol/layer/` — run `qp restore` to drag your files back from the dead.
