@@ -1,0 +1,34 @@
+#!/bin/sh
+# qp launcher (source checkout) - runs bin/qp.pyz when built, else python -m qp.
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+QP_LAUNCHER="$HERE/qp"
+export QP_LAUNCHER
+if [ -f "$HERE/qp.pyz" ]; then
+    if python3 -c "import sys" >/dev/null 2>&1; then
+        exec python3 "$HERE/qp.pyz" "$@"
+    fi
+    if python -c "import sys" >/dev/null 2>&1; then
+        exec python "$HERE/qp.pyz" "$@"
+    fi
+    if command -v py >/dev/null 2>&1 && py -3 -c "import sys" >/dev/null 2>&1; then
+        exec py -3 "$HERE/qp.pyz" "$@"
+    fi
+    exec python3 "$HERE/qp.pyz" "$@"
+fi
+ROOT=$(dirname "$HERE")
+if [ -n "$PYTHONPATH" ]; then
+    PYTHONPATH="$ROOT:$PYTHONPATH"
+else
+    PYTHONPATH="$ROOT"
+fi
+export PYTHONPATH
+if python3 -c "import sys" >/dev/null 2>&1; then
+    exec python3 -m qp "$@"
+fi
+if python -c "import sys" >/dev/null 2>&1; then
+    exec python -m qp "$@"
+fi
+if command -v py >/dev/null 2>&1 && py -3 -c "import sys" >/dev/null 2>&1; then
+    exec py -3 -m qp "$@"
+fi
+exec python3 -m qp "$@"

@@ -1,76 +1,135 @@
 # Q-PROTOCOL
 
-**Self Pedantic Environment** — protocols for general software, GPU/HPC software and research
-repositories.
+Q-PROTOCOL is a local work protocol for coding agents: a written contract before code, a commit gate at commit time, and a private layer that never enters git. For developers working on repositories with coding agents.
 
-| family | for | protocols |
-|---|---|---|
-| [`QDev/`](QDev/) | general software repositories | `QBoy` (memory protocol), `MrNavigator` (initial contract author) |
-| [`QHPC/`](QHPC/) | GPU / HPC software repositories | `QMan` (memory protocol), `MrContract` (initial contract author) |
-| [`QMath/`](QMath/) | mathematical and theoretical research repositories | `Qdinger` (memory protocol), `OpenAimer` (initial contract author) |
+> **Your agent is a smooth-talking corpo liar. Arm your Git to shoot down the BS. No proof, no commit.**
 
-QDev and QHPC are two editions of the same engine: QDev calls its pair `QBoy` + `MrNavigator`;
-QHPC calls them `QMan` + `MrContract`. The difference is the conventions in each `suite.md`
-(stack-agnostic vs GPU/HPC).
+<img src="assets/badges/python-3-8-plus.svg" alt="Python 3.8+"> <img src="assets/badges/dependencies-0.svg" alt="dependencies 0"> <img src="assets/badges/no-network-in-checks.svg" alt="no network in checks"> <img src="assets/badges/mit.svg" alt="MIT"> <img src="assets/badges/version-0-1-0.svg" alt="version 0.1.0">
 
-Each family writes its own contract file: `DEVhandoff.md` (QDev), `HPChandoff.md` (QHPC),
-`MATHhandoff.md` (QMath).
+<img src="assets/hero/hero.gif" width="880" alt="Terminal recording of qp init, qp verify and git status in a temporary repository, showing the Q-prefixed protocol files staying out of git.">
 
-Each folder has its own `README.md` with entry points and commands. Run commands from this
-repository root.
+*Recorded in a temporary repository: `qp init qdev` creates the ignored local layer, `qp verify` passes every check, and `git status --short` stays empty — clean, no `Q*` files tracked.*
 
-## Specialist protocols (extensions)
-
-A specialist protocol is an extension of any memory core (`QBoy`, `QMan` or `Qdinger`): it owns its
-own files, ships one check under `tools/checks/` and never duplicates `AGENTS.md`, `HANDOFF.md`,
-`PROJECT.json` or `tools/check_memory.py`. The core pre-commit hook runs the staged memory check
-first, then every `tools/checks/*.py` in sorted name order.
-
-| folder | for | cores | entry point |
-|---|---|---|---|
-| [`QDebug/`](QDebug/) | defect cycle in a software repo: reproduction, evidence/test, status, closure with a regression test | `QBoy`, `QMan`, `Qdinger` | `QDebug/QDEBUG.md`, `QDebug/README.md` |
-| [`QMeasure/`](QMeasure/) | measurement provenance for `STATE.md`: fixed five-column row schema (`what`, `value`, `date`, `source`, `configuration`), artifact hash, declared commands and configurations | `QBoy`, `QMan` only | `QMeasure/QMEASURE.md`, `QMeasure/README.md` |
-| [`QBench/`](QBench/) | comparable benchmark declaration and gate: input identity, schema, units, pinned environment, threshold, committed raw and comparison artifacts under `docs/bench/` | `QBoy`, `QMan`, `Qdinger` | `QBench/QBENCH.md`, `QBench/README.md` |
-
-All three need a memory core and the hook dispatcher (`tools/checks/*.py`); each self-test covers
-the installer, the check and the commit cycle in temporary git repositories.
+## Quickstart
 
 ```bash
-python QDebug/install.py <folder> --name <project>     # QDebug; needs QBoy, QMan or Qdinger installed
-python QMeasure/install.py <folder> --name <project>   # QMeasure; needs QBoy or QMan installed
-python QBench/install.py <folder>                      # QBench; needs QBoy, QMan or Qdinger installed
-python QDebug/selftest.py                              # QDebug self-test; touches no project
-python QMeasure/selftest.py                            # QMeasure self-test; touches no project
-python QBench/selftest.py                              # QBench self-test; touches no project
-python <project>/tools/checks/qdebug.py [--staged]     # defect registry check: 0 valid, 1 violated, 2 config
-python <project>/tools/checks/qmeasure.py [--staged]   # STATE.md provenance check: same exit codes
-python <project>/tools/checks/qbench.py [--staged]     # benchmark gate: 0 pass, 1 regression, 2 unsupported
+git clone https://github.com/MardokHPC/Q-PROTOCOL.git
+cd Q-PROTOCOL
+python install_qp.py
+qp --version
 ```
 
-`QDebug` is installed in this repository too: `BUGS.md` and `tools/checks/qdebug.py` run on every
-commit. Its self-test proves in temporary git repositories that a valid registry passes through the
-core hook, an invalid fixture blocks the commit naming `tools/checks/qdebug.py`, and the installer
-leaves every core file byte-identical. `QMeasure` checks `STATE.md` rows and refuses a Qdinger core
-(Qdinger validates its own `STATE.md` schema; an adapter would be a separate decision). `QBench`
-validates declaration and committed artifacts only and never runs a benchmark in the hook. This
-repository installs neither QMeasure nor QBench at the root: it has no `STATE.md` or benchmark
-data.
+Then, inside your project's git repository (for a new project: `git init -b main`, then set the local git identity with `git config user.name` and `git config user.email`):
 
-- `QBoy` (QDev), `QMan` (QHPC) and `Qdinger` install a memory skeleton in a project (`AGENTS.md`,
-  `PROJECT.json`, registries) with a pre-commit check; each has a self-test in a temporary folder.
-- `MrNavigator` (QDev), `MrContract` (QHPC) and `OpenAimer` (QMath) write the initial contract of a
-  new project.
-- Subagents are installed in the user scope of the framework, never inside a project repository:
-  for OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own
-  agents and may use another framework; the project repository contains no agent definitions.
-- The contract author (`MrNavigator`, `MrContract`, `OpenAimer`) inspects the subagents available in
-  user scope and lists the 2-5 chosen for the project in `§8.1` (or fewer with the reason; none is
-  stated in `§0`); the adversarial review calls a real reviewer subagent named in the contract, or
-  `§0` records `adversarial review not performed`. A public catalog is only an optional example,
-  never a dependency.
-- Specialist protocols are extensions: one memory core per repository, extra checks under
-  `tools/checks/*.py` run by the core pre-commit hook after the staged memory check, in sorted name
-  order; an absent directory is a no-op.
-- Local documents never ship; tracked documents are in English.
+```bash
+qp init qdev            # or omit the family in a terminal for the interactive menu
+qp prompt qdev          # paste the printed prompt into your agent
+# after your go:
+qp verify
+```
 
-Requirements: Python 3.8+ and git.
+The contract author writes the family contract and stops. After your go the main session runs `qp verify`, opens `QAGENTS.md`, and commits are normal project commits made through the pre-commit hook.
+
+- **Windows:** the launcher is written to `~/.local/bin` as `qp.cmd`; add that folder to your `PATH`.
+- **Auto-discovery:** `install_qp.py` writes the rule by default to the OpenCode, Claude Code and Cursor user configs as a marked block (`<!-- qp:auto-discovery:begin -->` ... `<!-- qp:auto-discovery:end -->`). `--no-agent-rules` skips it; `--rules-only` applies only the rule; to remove it, delete the marked block.
+- **Other installers:** `uv tool install .` and `pipx install .` work from this checkout, but may need network access for the build backend. "No network" applies to `install_qp.py` and the checks.
+
+## Why it exists
+
+| Agent failure mode | What Q-PROTOCOL adds |
+|---|---|
+| Skips verification and reports success | `qp verify` and `qp check` validate the installation and the declared state; failures return a non-zero exit code |
+| Starts coding with no contract | `qp prompt <family>` gives the contract author prompt; the contract is written before code and checked after your go |
+| No local gate at commit time | A chained pre-commit hook runs `qp check --staged` and blocks a violating commit |
+| Protocol files end up in a commit | The layer is ignored through `<git-common-dir>/info/exclude`; the check reports any tracked or staged layer path |
+
+## What it is / What it is not
+
+| What it is | What it is not |
+|---|---|
+| A local work protocol for repositories maintained with coding agents | Repo memory |
+| A written contract before code, authored by the family's contract author | A team policy |
+| A local layer in ignored Q-prefixed files, private to one clone or linked worktree | A CI gate |
+| A chained pre-commit hook running `qp check --staged` | A ledger or receipts of commits and decisions |
+| Verification commands for the declared state | A multi-user guarantee |
+| A tool that reports honest failures instead of narrating success | Non-bypassable: `git commit --no-verify` is a local choice |
+
+## The local layer
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/local-layer-dark.svg">
+  <img src="assets/diagrams/local-layer-light.svg" width="880" alt="Repository working tree with tracked project files and a dashed, ignored local layer of Q-prefixed files; index and commit contain no Q files; info/exclude ignores the layer; hooks run the delegate then qp check --staged before commit; a mirror restores the layer; three family cards QDev, QHPC and QMath.">
+</picture>
+
+Tracked project files live in the repository, while the Q-prefixed protocol files form the local layer, ignored through `<git-common-dir>/info/exclude`; the index and every commit contain no Q files.
+Hooks in `<git-common-dir>/qprotocol/hooks` run the recorded delegate first and then `qp check --staged` before a commit, and a mirror in `<gitdir>/qprotocol/layer/` is what `qp restore` uses.
+QDev, QHPC and QMath are three separate families, each with its own memory core, contract author and contract file.
+
+## Three doors: pick one family
+
+| Type of repository | Family: core + contract author | Q contract file | Start here |
+|---|---|---|---|
+| general software | QDev: QBoy + MrNavigator | `QDEVhandoff.md` | [QDev/README.md](QDev/README.md) |
+| GPU / HPC software | QHPC: QMan + MrContract | `QHPChandoff.md` | [QHPC/README.md](QHPC/README.md) |
+| mathematical and theoretical research | QMath: Qdinger + OpenAimer | `QMATHhandoff.md` | [QMath/README.md](QMath/README.md) |
+
+Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then paste the contract prompt into your agent. Pick one family per repository; one memory core per layer.
+
+## Extensions after the core
+
+Installed only after a core exists, on request with `qp add qdebug|qmeasure|qbench [--dry-run]`:
+
+| Extension | Role | Local files | Compatible cores |
+|---|---|---|---|
+| [QDebug](QDebug/README.md) | defect cycle | `QBUGS.md` | QDev, QHPC, QMath |
+| [QMeasure](QMeasure/README.md) | measurement provenance | `QMEASURE.json` | QDev, QHPC (not QMath) |
+| [QBench](QBench/README.md) | local benchmark declaration and coherence check | `Qbench/qbench.json`, `Qbench/<id>/` | QDev, QHPC, QMath |
+
+`qp` enforces compatibility; QMeasure is refused on QMath because Qdinger validates its own `QSTATE.md` rows. Every installed extension check runs in `qp check`.
+
+## Lifecycle
+
+```mermaid
+flowchart LR
+  init["qp init (qdev | qhpc | qmath)"] --> verify["qp verify"]
+  verify --> check["qp check --staged"]
+  check -->|"ok"| commit["git commit (pre-commit hook)"]
+  check -->|"violation"| blocked["commit blocked"]
+  commit -->|"next change"| check
+```
+
+## Auto-discovery and manual entry
+
+`install_qp.py` adds an additive, idempotent rule to the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`): if `QAGENTS.md` exists at the repository root, the agent reads it before touching a file. `--no-agent-rules` skips the write; delete the marked block to remove it. Without the rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+
+## The commit gate
+
+<img src="assets/hero/gate.gif" width="880" alt="Terminal recording of a git commit blocked by the pre-commit hook running qp check --staged, then passing after the declared state is fixed.">
+
+*The gate bites: `git add -f QAGENTS.md` trips `qp check --staged` and the pre-commit hook blocks the commit (`FAIL layer path tracked`); after `git reset -q QAGENTS.md` and staging only `app.py`, the commit passes.*
+
+## Proof
+
+```bash
+python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; about 2 minutes on Windows
+```
+
+`qp check` and `qp verify` exit `0` when consistent, `1` on a violation, and `2` on a configuration error or a missing layer. `qp status` exits `0` when the layer is present and `2` when absent. The checks validate declarations, ignore/hook integrity and the declared state; they never run your tests or benchmarks.
+
+## Honest limits
+
+- The layer is per clone or linked worktree and is not shared with collaborators or other clones.
+- `git clean -fdx` and `git clean -fdX` remove ignored files, including the layer; a mirror under `<gitdir>/qprotocol/layer/` keeps a copy, and `qp restore` brings missing layer files back.
+- `--no-verify` is a local choice and is not recorded anywhere.
+- If another tool overwrites `core.hooksPath`, `qp verify` fails; rerun `qp init <family>` to re-chain.
+- One memory core per layer; `qp init` refuses a different family until the layer is removed.
+- QMeasure is not compatible with QMath.
+- To change family, remove the layer with `qp uninstall --force`, then run `qp init <new family>`.
+- `qp uninstall` does not remove a handoff contract that lacks the protocol marker.
+- The self-test takes about 2 minutes on Windows.
+
+## Requirements, license and docs
+
+Python 3.8+ standard library and git; no network and no third-party dependencies; the checks never run your tests or benchmarks. License: MIT ([LICENSE](LICENSE)).
+
+Docs map: [Local layer model](docs/local-layer.md) and [Commands](docs/commands.md); family landings [QDev](QDev/README.md), [QHPC](QHPC/README.md), [QMath](QMath/README.md); extensions [QDebug](QDebug/README.md), [QMeasure](QMeasure/README.md), [QBench](QBench/README.md).

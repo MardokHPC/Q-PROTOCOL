@@ -1,44 +1,68 @@
 # QHPC
 
-GPU / HPC software edition of the Self Pedantic Environment.
+## Who it is for / when not
 
-Protocols for GPU / HPC software repositories.
+For GPU / HPC software repositories maintained with AI agents: one memory core (QMan), a written contract before code, and a local working layer with a commit gate. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
+When not: general software repositories use [QDev](../QDev/README.md); mathematical and theoretical research repositories use [QMath](../QMath/README.md).
 
-| folder | protocol | entry point |
-|---|---|---|
-| `QMan/` | memory protocol of a software repo: files, state and measured numbers | `QMan/QMAN.md` |
-| `MrContract/` | author of the initial contract (`HPChandoff.md`) of a new project | `MrContract/MrContract.md` |
+## Start here
 
-## Commands
+`qp` is installed once per user or machine from a Q-PROTOCOL checkout (`python install_qp.py`; check with `qp --version`). For a new project, run `git init -b main` and set the local git identity first; on an existing clone go straight to `qp init`.
 
-Run from the Q-PROTOCOL repository root.
+In the project clone:
 
 ```bash
-python QHPC/QMan/install.py <folder> --name <project>    # install QMan in a project
-python QHPC/QMan/selftest.py                              # QMan self-test; touches no project
-python QHPC/MrContract/check_project.py <folder> [--author-email EMAIL] [--json]
+qp init qhpc
 ```
 
-`check_project.py` runs seven mechanical checks on a project with QMan installed: git author
-consistency, local documents out of git, personal data, tracked file language, state check, active
-hook, clean tree. It needs a git repository; without `--author-email` it uses the repository-local
-`user.email`.
+In a terminal, `qp init` with no family shows the menu for the three families and then for the compatible sub-protocols (`q` installs all compatible); `qp init qhpc` skips the menu.
 
-Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
-check first and then each extension in sorted name order; an absent directory is a no-op. See
-`QMan/QMAN.md` for the extension contract. A QHPC project with QMan installed can add:
+`qp init` writes only the local, ignored Q layer and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
 
-- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`; see
-  `QDebug/README.md` and `QDebug/QDEBUG.md`.
-- **QMeasure** — provenance of `STATE.md` rows (`QMEASURE.json`): `python QMeasure/install.py <folder>
-  --name <project>`; see `QMeasure/README.md` and `QMeasure/QMEASURE.md`. It validates the fixed
-  five-column table `what | value | date | source | configuration`.
-- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`):
-  `python QBench/install.py <folder>`; see `QBench/README.md` and `QBench/QBENCH.md`.
+Then paste this prompt into your agent:
 
-Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
-`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
-use another framework; the project repository contains no agent definitions. MrContract inspects
-the subagents available in user scope and lists the 2-5 chosen for the project in `§8.1` of the
-contract (or fewer with the reason; none is stated in `§0`), and the adversarial review calls a real
-reviewer subagent named in the contract, or `§0` records `adversarial review not performed`.
+```text
+Read the QHPC family spec at <Q-PROTOCOL>/QHPC/MrContract/MrContract.md (read-only; ask me for the checkout path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences: the idea, or the state of an existing repository>. Write ONLY QHPChandoff.md in the project folder (no git writes, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions, then wait for my explicit go. After my go, the main session (not the contract author) runs qp verify.
+```
+
+`qp prompt qhpc` prints this prompt.
+
+## What comes back
+
+`QHPChandoff.md` (the contract written by MrContract) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qhpc` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
+
+## Entry ritual
+
+`QAGENTS.md` is local and is not auto-read by frameworks unless the global Q-PROTOCOL auto-discovery rule is installed: `install_qp.py` adds it to the OpenCode, Claude Code and Cursor user configs (`--no-agent-rules` skips it). Without that rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+
+## Existing repository
+
+`qp init qhpc` is local: it does not touch tracked files, rewrite history or rename project files. If the clone carries a tracked legacy protocol installation from an earlier phase, `qp init` stops with a message; there is no automatic adoption. `--dry-run` lists what would be created.
+
+## Extensions after the core
+
+Install after `qp init qhpc`, on request; `qp` enforces compatibility and `--dry-run` shows without writing:
+
+- [QDebug](../QDebug/README.md) -- defect cycle with the local registry `QBUGS.md`: `qp add qdebug`
+- [QMeasure](../QMeasure/README.md) -- measurement provenance for `QSTATE.md` rows, with `QMEASURE.json`: `qp add qmeasure`
+- [QBench](../QBench/README.md) -- local benchmark declaration and coherence check under `Qbench/`: `qp add qbench`
+
+QHPC supports all three extensions.
+
+## Manual commands
+
+```bash
+qp check                  # validate the local state on the working tree
+qp check --staged         # what the pre-commit hook runs (declarations local, project facts from the index)
+qp verify                 # check layer, ignore, hook and state coherence
+qp status                 # read-only summary; exit 0 present, 2 absent
+qp uninstall [--force]    # remove this worktree's layer (confirmation; --force without a TTY)
+qp restore                # restore this worktree's layer from its mirror after git clean or deletion
+qp prompt qhpc            # print the contract prompt
+```
+
+The hook lives in `<git-common-dir>/qprotocol/hooks` with an absolute local `core.hooksPath`; if another tool overwrites that configuration, `qp verify` reports the failure and rerunning `qp init qhpc` re-chains. `git clean -fdx` / `-fdX` deletes ignored files, including the layer; `qp restore` brings it back from the mirror in `<gitdir>/qprotocol/layer/`. `qp uninstall` removes only this worktree's layer, leaves shared ignore and hook entries while another installed worktree exists, and restores the previous hooks setup when the last layer leaves.
+
+Docs: [Local layer](../docs/local-layer.md) and [Commands](../docs/commands.md).
+
+To change family, remove this worktree's layer with `qp uninstall --force`, then run `qp init <new family>`.

@@ -22,6 +22,7 @@ INSTALL = HERE / "install.py"
 CORE_INSTALLERS = {
     "QBoy": REPO / "QDev" / "QBoy" / "install.py",
     "QMan": REPO / "QHPC" / "QMan" / "install.py",
+    "Qdinger": REPO / "QMath" / "Qdinger" / "install.py",
 }
 PY = sys.executable
 results = []
@@ -655,6 +656,34 @@ def main():
         and qman_invalid.returncode != 0
         and "tools/checks/qbench.py" in (qman_invalid.stdout + qman_invalid.stderr),
         (qman_valid.stderr + qman_invalid.stderr).strip()[-300:],
+    )
+
+    # 10. Qdinger core with QBench: byte-identical core, valid passes, regression blocks
+    qdinger, qdinger_core = make_repo(base, "with-qdinger", "Qdinger")
+    qdinger_before = snapshot(qdinger)
+    qdinger_install = run(str(INSTALL), str(qdinger))
+    qdinger_after = snapshot(qdinger)
+    qdinger_unchanged = all(
+        qdinger_after.get(rel) == data for rel, data in qdinger_before.items()
+    )
+    git(qdinger, "add", "-A")
+    qdinger_first = git(qdinger, "commit", "-q", "-m", "install qbench")
+    setup_bench(qdinger, baseline_value=10.0, candidate_value=9.0, threshold=10.0)
+    git(qdinger, "add", "-A")
+    qdinger_valid = git(qdinger, "commit", "-q", "-m", "valid qdinger fixture")
+    setup_bench(qdinger, baseline_value=10.0, candidate_value=12.0, threshold=10.0)
+    git(qdinger, "add", "-A")
+    qdinger_invalid = git(qdinger, "commit", "-q", "-m", "regression qdinger fixture")
+    check(
+        "Qdinger + QBench: install keeps core byte-identical, valid passes, regression blocks",
+        qdinger_core.returncode == 0
+        and qdinger_install.returncode == 0
+        and qdinger_unchanged
+        and qdinger_first.returncode == 0
+        and qdinger_valid.returncode == 0
+        and qdinger_invalid.returncode != 0
+        and "tools/checks/qbench.py" in (qdinger_invalid.stdout + qdinger_invalid.stderr),
+        (qdinger_valid.stderr + qdinger_invalid.stderr).strip()[-300:],
     )
 
     width = max(len(name) for name, _, _ in results) + 2

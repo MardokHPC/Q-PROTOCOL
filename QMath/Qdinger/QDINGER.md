@@ -1,165 +1,219 @@
-# Qdinger — the memory protocol of a research repo
+# Qdinger — the local memory protocol of a research repo
 
-> **Qdinger-1 · 16/12/2026.** Five rules, three registries, one automatic check.
+> **Qdinger-1 · 18/12/2026.** Five rules, three registries, one local layer.
 > It depends on no other document: a project can use Qdinger alone, beside an initial
 > contract, or on a repo that has already started. Qdinger names and changes nothing
-> that is not its own.
+> that is not its own: its files live in a local layer and never enter git.
 
 ## The five rules
 
 1. **One fact, one owner.** Every piece of information has one file that owns it; the others
    point to it. A fact duplicated in two places has no owner: only a random winner.
-2. **A claim without status and source does not exist.** Every proposition lives in `CLAIMS.md`
+2. **A claim without status and source does not exist.** Every proposition lives in `QCLAIMS.md`
    with one of the five statuses and a resolvable source; a number without date, source and
-   configuration lives only in `STATE.md`. A mention elsewhere is a quotation, not a source.
-3. **`HANDOFF.md` is overwritten, not told.** One page: where we are, what is open, the next three
+   configuration lives only in `QSTATE.md`. A mention elsewhere is a quotation, not a source.
+3. **`QHANDOFF.md` is overwritten, not told.** One page: where we are, what is open, the next three
    moves. Chronology goes to `history/`, appended, never rewritten.
-4. **The automatic check beats memory — and checks only the skeleton.** `PROJECT.json` declares,
-   `tools/check_memory.py` compares, the `pre-commit` runs `--staged` on the git index. It does not
+4. **The automatic check beats memory — and checks only the skeleton.** `QPROJECT.json` declares,
+   `qp` compares, the `pre-commit` hook runs `qp check --staged` on the git index. It does not
    claim to verify the truth of a proof or a source.
 5. **Nothing is deleted; what dies stays on the record.** Chronology in `history/`, refutations
-   and dead routes in `NEGATIVES.md`, probes in `PROBES.md`, old files in `_archive/`.
+   and dead routes in `QNEGATIVES.md`, probes in `QPROBES.md`, old files in `_archive/`.
 
 ## Files and who owns what
 
+All layer files are local to one worktree, excluded from git through a marked block in
+`<git-common-dir>/info/exclude`, and are never staged or tracked. The names below are the logical
+defaults: `qp` resolves the physical name per worktree and stores the map in
+`<gitdir>/qprotocol/names.json` (a collision prepends another `Q`); the resolved name is the one
+on disk.
+
 | file | owns | when | git |
 |---|---|---|---|
-| `AGENTS.md` (or `QDINGER.md` if AGENTS.md is foreign, declared in `agents`) | routing, session protocol, invariants, traps | almost never | yes |
-| `MATHhandoff.md` (if it exists) | direction, decisions, standards; §14 amendments | written by the contract; then §14 only | **no** (local, ignored) |
-| `HANDOFF.md` (or the `live_state` path) | live state: where we are, open, next 3 | end of session, overwritten | **no** (local, ignored) |
-| `PROJECT.json` | machine state: `protocol`, `project`, `live_state`, `agents` only | installer | yes |
-| `CLAIMS.md` | claim registry (`C-xx`, claim, status, date, source) | whoever changes a status | yes |
-| `NEGATIVES.md` | negative registry (`N-xx`, what died, evidence, why it died, date) | when something dies | yes |
-| `PROBES.md` | probe registry (`P-xx`, question, claim, gate, kill, budget, status, outcome) | pre-registration and closure | yes |
-| `STATE.md` | measured numbers, table `what | value | date | source | configuration` | with `--with-state` or at the first measurement | yes |
-| `history/YYYY-MM.md` | chronology, appended, never rewritten | end of session | yes |
-| `tools/check_memory.py`, `tools/hooks/pre-commit` | check and block | installer / `--update-tools` | yes |
+| `QAGENTS.md` | routing, session protocol, invariants, traps | almost never | no (local, excluded) |
+| `QMATHhandoff.md` (if it exists) | direction, decisions, standards; §14 amendments | written by the contract; then §14 only | no (local, excluded) |
+| `QHANDOFF.md` (or the declared `live_state` path) | live state: where we are, open, next 3 | end of session, overwritten | no (local, excluded) |
+| `QPROJECT.json` | machine state: `protocol` (`Qdinger-1`), `project`, `live_state`, `agents`, `version_file` (tracked `VERSION` if present, else `QVERSION`) | `qp init qmath` | no (local, excluded) |
+| `QCLAIMS.md` | claim registry (`C-xx`, claim, status, date, source, notes) | whoever changes a status | no (local, excluded) |
+| `QNEGATIVES.md` | negative registry (`N-xx`, what died, evidence, why it died, date) | when something dies | no (local, excluded) |
+| `QPROBES.md` | probe registry (`P-xx`, question, claim, gate, kill, budget, status, outcome) | pre-registration and closure | no (local, excluded) |
+| `QSTATE.md` | measured numbers, one row per measurement | with each new measurement | no (local, excluded) |
+| `QVERSION` (only when the project has no tracked `VERSION`) | declared version source read by the check | `qp init qmath` | no (local, excluded) |
+| `history/YYYY-MM.md` | chronology, appended, never rewritten | end of session | project file (tracked) |
+| `qp` local state: `<git-common-dir>/qprotocol/hooks/`, `<gitdir>/qprotocol/names.json`, `<gitdir>/qprotocol/layer/` | hook chain (delegate proxies plus the pre-commit step), name map, layer mirror | `qp init qmath`, `qp add`, checks | never in git |
 
-`STATE.md` is not born on its own: it appears with `--with-state` or on the day of the first
-measurement. Every data row needs an ISO date, a value containing a digit, a source and a
-configuration; a pointer `STATE.md:line` must name a data row, never the header.
+`QSTATE.md` is not born with the project: it is not created by `qp init qmath`, it appears the day
+the first measurement exists, and rows are added with each measurement. Every data row needs an
+ISO date, a value containing a digit, a source and a configuration; a pointer `QSTATE.md:line` must
+name a data row, never the header.
 
-**`MATHhandoff.md` is gold.** If it exists, it is the first document to read: it says what we
+**`QMATHhandoff.md` is gold.** If it exists, it is the first document to read: it says what we
 build, with which conventions and in what order. Qdinger does not duplicate, write or declare it;
-it lives as a local ignored file. A clean clone without `MATHhandoff.md` and without the
-ignored live state stays green; `MATHhandoff.md` must never be tracked in git (the verifier
-fails if it is). On contradiction the contract wins on decisions and scope (unless a more recent
-§14); numbers stay with `STATE.md`, claim status with `CLAIMS.md`, machine facts with
-`PROJECT.json` + `check_memory.py`.
+it lives as a local excluded file and must never be tracked (the leak guard fails if it is staged
+or tracked). On contradiction the contract wins on decisions and scope (unless a more recent
+§14); numbers stay with `QSTATE.md`, claim status with `QCLAIMS.md`, machine facts with
+`QPROJECT.json` and `qp check`. A fresh clone has no layer until `qp init qmath` runs there.
 
 ## How to install
 
-From the Q-PROTOCOL repository root:
+`qp` is the protocol engine, installed once per user/machine from a Q-PROTOCOL checkout
+(`python install_qp.py`; check with `qp --version`); nothing is copied into a project, and there is
+no package manager or PyPI requirement. In a project folder that is a git repository (`qp`
+anchors to the repository toplevel and works from subfolders; outside a repository it refuses with
+exit 2):
 
 ```bash
-python QMath/Qdinger/install.py <folder> --name <project> [--with-state]
+qp init qmath [--name <project>] [--dry-run]
 ```
 
-- **additive**: creates only gaps; never overwrites a foreign `AGENTS.md` (no exact ownership
-  marker), even with `--force`: the skeleton goes to `QDINGER.md` and `agents` declares it;
-- **`.gitignore`** is created or the local-document block is appended; the block includes
-  `MATHhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md` and the effective `live_state`,
-  respects the existing line endings and is idempotent through its Qdinger marker; changing
-  `live_state` with `--force` adds the new path to the existing block while the old file stays;
-- **`.gitattributes`** is created or updated additively with `tools/hooks/* text eol=lf`, so the
-  hook stays LF across checkouts even with `core.autocrlf=true`;
-- `--with-state` also creates `STATE.md`; `--dry-run` shows without writing;
-- `--live-state FILE` must be a relative path inside the folder, with no `..`, drive, leading
-  slash, symlink/junction component or hardlink target, no component ending with a dot or space,
-  no `.git` component, not starting with `!` or `#`, and not a reserved name (`PROJECT.json`, `CLAIMS.md`,
-  `NEGATIVES.md`, `PROBES.md`, `STATE.md`, `.gitignore`, `.gitattributes`, `AGENTS.md`,
-  `QDINGER.md`, `MATHhandoff.md`), nor under `tools/` or `history/`; invalid values stop with
-  exit 2 and no writes. Without `--force`, a different `--live-state` from the declared one stops
-  with exit 2;
-- a second run without `--name` or `--live-state` reuses the values in `PROJECT.json`;
-- if the folder declares another protocol in `PROJECT.json` and no Qdinger `PROJECT.json` exists,
-  it stops with exit 2 without writing; `--force`
-  is the only way to replace protocol files. It rewrites protocol skeletons (registries included),
-  except an existing `live_state` file and `history/*.md` (left untouched), and never overwrites a
-  foreign file (no exact ownership marker) or a file reached through a link/junction/hardlink;
-- in the git root it sets `core.hooksPath tools/hooks` (if unset), never overwrites a different
-  existing value, and adds `tools/hooks/pre-commit` with index mode 100755; inside a parent repo
-  it leaves the parent configuration alone; with no git it prints the full M0 git sequence;
-  after a clone, rerun `git config core.hooksPath tools/hooks` (config does not travel with the
-  clone; the executable bit does);
-- `--update-tools` needs an existing valid `PROJECT.json`; it copies only `tools/check_memory.py`
-  and `tools/hooks/pre-commit` when the target is absent or carries the protocol marker, updates
-  `.gitattributes` additively for the LF hook rule, skips a foreign target and never touches
-  registries, `HANDOFF.md` or `AGENTS.md`; use it to update the checker and hook, not `--force`.
-
-The hook runs `python tools/check_memory.py --staged` from the repo root on the git index, then
-every extension check in `tools/checks/*.py` on the same index; the staged mode refuses to run from
-a subfolder of a parent repository.
+- **Local layer and names.** `qp init qmath` creates the Qdinger layer files `QAGENTS.md`,
+  `QPROJECT.json`, `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md` (plus `QVERSION`
+  when the project has no tracked `VERSION`). `QSTATE.md` is not created by `qp init qmath` and
+  appears with the first measurement; `QMATHhandoff.md` is written by the contract author. The
+  physical name is resolved per worktree and recorded in `<gitdir>/qprotocol/names.json`; a taken
+  name gets another `Q`. Ownership is validated by the protocol marker, not by the name; a file
+  at an already-mapped destination that is not protocol-owned is refused (exit 2) and never
+  overwritten. `qp init` is idempotent;
+  `--dry-run` shows what would be written without writing.
+- **Exclude.** The layer paths are added as root-anchored patterns to a marked block in
+  `<git-common-dir>/info/exclude`. Tracked `.gitignore` and `.gitattributes` are never edited, and
+  `qp` never commits.
+- **Hook, with chaining.** One hooks directory lives in `<git-common-dir>/qprotocol/hooks/`
+  (LF scripts; executable on POSIX), common to the worktrees, and local `core.hooksPath` is set
+  to its absolute normalized path. `qp init` never disables another tool's hooks: it records the
+  effective hooks setup Git would use without qp (a prior `core.hooksPath` value and scope, or
+  the default `<common>/hooks` dir) as the delegate, then writes proxy wrappers for every
+  standard client hook name. Each proxy runs the delegate's hook of the same name when present
+  and runnable, with the original arguments and cwd, and keeps its exit status. Only `pre-commit`
+  adds the Qdinger step after the delegate succeeds: `qp hook pre-commit` resolves the current
+  worktree root; layer absent in this worktree means notice and exit 0; layer present means
+  `qp check --staged`; `qp` missing or broken means message and exit 1. If another tool later
+  overwrites `core.hooksPath`, `qp verify` reports the failure and rerunning `qp init qmath` re-chains.
+  `qp uninstall` restores the previous local value (or unsets it) when the last worktree layer
+  leaves. There is no other logic and no hooks of our own beyond this chain.
+- **M0 and contract flow.** New project: `git init -b main`, local git identity (`user.name` and
+  `user.email`), `qp init qmath`, `qp verify`; existing clone: `qp init qmath` only. M0 makes no
+  commit of its own: the first normal project commit happens through the pre-commit hook when
+  there is something to commit. The contract prompt sends OpenAimer to write only `QMATHhandoff.md`
+  and stop with a report of at most 10 lines; after the user's explicit go the main session runs
+  `qp verify` (and `qp init qmath` only if the layer is missing). In every fresh clone or linked
+  worktree run `qp init qmath` again: the layer and the local git config do not travel with the
+  clone.
+- **Check and verify.** `qp check [--staged]` validates the declared state and the installed
+  extension registries, with exit `0` pass, `1` rule or threshold violated (including a leak),
+  `2` configuration, usage, unsupported protocol or layer absent. In `--staged` mode the local
+  declaration files are read from the working tree and project facts from the index; a missing
+  index entry for a local-only file is skipped, not failed. The leak guard fails (exit 1) when any
+  layer path is staged or tracked (exact resolved set, case-insensitive comparison against the
+  index). `qp verify` (exit 0/1/2) checks installation integrity only: mapping coherent and layer
+  files present; every layer path ignored by the anchored block and not tracked or staged; hook
+  active (local `core.hooksPath` resolves to the qprotocol hooks dir, wrapper set present and
+  delegate recorded; POSIX exec bit, no bit on Windows); state consistent via `qp check` on the
+  working tree; reported as three lines. `qp status` is read-only (exit 0 installed, 2 absent).
+  `--no-verify` and hook bypass are a local choice; nothing records them.
+- **Safety and removal.** A mirror of the local layer is kept in `<gitdir>/qprotocol/layer/`
+  (refreshed by init/add/check/verify); `qp restore` restores it after deletion or
+  `git clean -fdx/-fdX` (git clean removes ignored files, and the layer is the only copy of
+  contract and state). `qp uninstall [--force]` removes only this worktree's layer and mapping
+  without touching project files; without a TTY it requires `--force` and lists the files.
+  Shared exclude entries and the hook stay while another installed worktree exists; when the
+  last layer leaves, the previous local `core.hooksPath` value is restored (or unset). `qp prompt
+  qmath` prints the contract prompt for the family.
+- **Entry ritual.** `QAGENTS.md` is local; agents read it automatically when the global Q-PROTOCOL
+  auto-discovery rule is installed (`install_qp.py` wires OpenCode, Claude Code and Cursor). Without
+  that rule, run `qp verify` and open `QAGENTS.md` at the start of a session; prompts and the family
+  landing say so.
 
 ## The three ways to use it
 
 | scenario | what changes |
 |---|---|
-| **Qdinger alone** | `AGENTS.md` holds routing, protocol and invariants. It is the default: nothing else is needed |
-| **Qdinger + initial contract (OpenAimer)** | `MATHhandoff.md` is gold and lives outside git: direction, decisions, standards. `AGENTS.md` points to it and does not copy it; registries hold statuses, numbers and negatives. The contract is never declared in `PROJECT.json` |
-| **already-started project** | `--dry-run` shows the gaps; installation writes only those. An existing live state is kept with `--live-state` or read from `PROJECT.json` |
+| **Qdinger alone** | `QAGENTS.md` holds routing, protocol and invariants in the local layer. It is the default: nothing else is needed |
+| **Qdinger + initial contract (OpenAimer)** | `QMATHhandoff.md` is gold and lives outside git: direction, decisions, standards. `QAGENTS.md` points to it and does not copy it; registries hold statuses, numbers and negatives. The contract is never declared in `QPROJECT.json` |
+| **already-started project** | `qp init qmath --dry-run` shows the gaps; an existing project keeps its tracked files untouched. The layer is additive and excluded; a taken name gets another `Q`, and a file at an already-mapped destination that is not protocol-owned is refused (exit 2), never overwritten |
 
-## Extensions (`tools/checks/`)
+## Extensions
 
-Qdinger is the single memory core of a repository; specialist protocols are extensions, never a
-second core. The pre-commit hook is the only entry point: it first runs `python
-tools/check_memory.py --staged` on the git index, then, if `tools/checks/` exists, every
-`tools/checks/*.py` in sorted name order with `--staged`, from the repository root and with the same
-Python 3 interpreter. Any non-zero exit from the core or from an extension blocks the commit and
-names the failing script; an absent or empty `tools/checks/` directory is a no-op. The core check
-stays first and unchanged.
+Qdinger is the single memory core of a worktree; specialist protocols are extensions, never a
+second core. Extensions are installed with `qp add <name>` and their checks run inside
+`qp check` from the same engine: there are no scripts copied into the project. The check runs the
+Qdinger core check first, then the check of each installed extension; any non-zero exit blocks
+the commit and names the failing check. An extension:
 
-An extension:
-
-- owns only its own namespaced files and never `AGENTS.md`, `HANDOFF.md`, `PROJECT.json`,
-  `CLAIMS.md`, `NEGATIVES.md`, `PROBES.md`, `STATE.md` or `tools/check_memory.py`;
-- puts its check at `tools/checks/<name>.py` with exit `0` pass, `1` violated rule or threshold, `2`
-  verdict that cannot be supported; configuration errors are non-zero and never warnings;
+- owns only its own namespaced layer files and never `QAGENTS.md`, `QHANDOFF.md`, `QPROJECT.json`,
+  `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md` or `QSTATE.md`;
+- exits `0` pass, `1` violated rule or threshold, `2` verdict that cannot be supported or
+  unsupported protocol/configuration; configuration errors are non-zero and never warnings;
 - never writes the core's state files or registries from the hook;
-- runs in the hook without network, credentials or hardware, using Python 3.8+ standard library and
-  git only.
+- runs without network, credentials or hardware, using Python 3.8+ standard library and git only.
+
+Compatibility on the Qdinger-1 core: `qp add qdebug` and `qp add qbench` are supported;
+`qp add qmeasure` is refused (exit 2) because Qdinger itself already validates its own
+`QSTATE.md` rows.
 
 ## Maintenance
 
-- **Version and fields.** `PROJECT.json` has no fields beyond the four listed above (extra
-  fields are ignored by the verifier); its `protocol` is `Qdinger-1`.
-- **Ownership marker by file type.** Markdown skeletons require only `<!-- Qdinger-1 -->` on its
-  own line in their header; `tools/check_memory.py` and `tools/hooks/pre-commit` require only
-  `# Qdinger-1` (a Markdown titled `# Qdinger-1`, or a script carrying only the HTML marker, is
-  foreign). For upgrades, legacy v2 script headers starting with `# Qdinger-1 -` or
-  `"""Qdinger-1 -` are recognised by `--update-tools` and `--force`. A file without the expected
-  marker is foreign: `--force` never overwrites it, a foreign `AGENTS.md` sends the skeleton to
-  `QDINGER.md` (exit 2 if `QDINGER.md` is foreign too), and a declared `AGENTS.md` that has lost
-  its marker stops with exit 2 unless `--force` rewrites the declaration.
-- **Links and hardlinks.** Every path that will be written is checked: a symlink, junction or
-  reparse link (Windows symlink/mount point), a path outside the folder, or a hardlinked file
-  stops with exit 3 and nothing is written; a hardlinked `PROJECT.json` is refused even when only
-  read. Paths skipped by the run (for example an existing `.gitignore` block already present) are
-  not rejected. The selected `live_state` path (including the default `HANDOFF.md`) is validated
-  before any write and a link/junction or escape stops with exit 2; the verifier reads project
-  files only inside the folder and fails on a symlink/junction component or hardlinked file in
-  both default and `--staged` modes.
-- **One `tools/check_memory.py` only.** It is copied unchanged by the installer and updated with
-  `--update-tools`; per-project overrides do not exist.
-- **The template tests itself**: `python QMath/Qdinger/selftest.py` mounts a temporary
-  folder under the system temporary directory (`qdinger-selftest-*`) and touches no project;
-  `--keep` leaves it.
-- The verifier checks the format of `ext:` identifiers (`arXiv:id`, `DOI:10.x/y`, `http(s) URL`)
-  and that internal pointers resolve to tracked, non-empty content; it does not check that a
+- **Version and fields.** `QPROJECT.json` declares `protocol` = `Qdinger-1`; an unknown protocol
+  value makes `qp` stop with exit 2. `live_state` points to `QHANDOFF.md` and must name the
+  declared version; `agents` points to `QAGENTS.md`; `version_file` defaults to the tracked
+  `VERSION` if the project has one, else local `QVERSION` (a tracked `VERSION` is never renamed or
+  touched; extra fields in the declaration are ignored).
+- **Names and ownership.** One table of logical names lives inside `qp`; the resolved physical
+  names are stored per worktree in `<gitdir>/qprotocol/names.json`. Collision resolution prepends
+  `Q` until the name is free. Layer files carry the `Qdinger-1` ownership marker in the form
+  their format allows (`<!-- Qdinger-1 -->` in Markdown); `qp` identifies its own files by
+  marker, not by name, so renamed or collision-prefixed files are still recognised. A file
+  without the expected marker is foreign: `qp init`/`qp add` refuse it (exit 2) and never
+  overwrite it. The leak guard uses only the exact resolved path set, never a `Q*` glob.
+- **Registries (local, schemas and rules unchanged).** Registry and declaration files
+  (`QPROJECT.json`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`) cannot be cited as source or
+  evidence pointers. Every record id is unique; every date is ISO.
+  - `QCLAIMS.md`: header `id | claim | status | date | source | notes`; ids `C-<number>`; status
+    one of `open`, `conditional`, `numerical-evidence`, `proved`, `refuted`. A source is empty or
+    `—` only for `open`; `proved` needs a path or `ext:` source with substantial content;
+    `conditional` at least one pointer; `numerical-evidence` a passed `P-xx` for the same claim
+    and a `QSTATE.md:line` data row; `refuted` an existing `N-xx` whose evidence is free of
+    registry references and of `C-xx`/`N-xx` citations.
+  - `QNEGATIVES.md`: header `id | what died | evidence | why it died | date`; ids `N-<number>`;
+    evidence is at least one path or `ext:` pointer, not a registry file and not an `N-xx`/`C-xx`
+    citation.
+  - `QPROBES.md`: header `id | question | claim | gate | kill | budget | status | outcome`; ids
+    `P-<number>`; `claim` names an existing `C-xx`; gate, kill and budget are required and not
+    `—`; status one of `planned`, `in-progress`, `passed`, `killed`, `withdrawn`. Outcome is
+    empty or `—` while `planned`/`in-progress`; on `passed` a path with substantial content or
+    `QSTATE.md:line`; on `killed` an existing `N-xx`; on `withdrawn` a one-line reason.
+  - `QSTATE.md`: header `what | value | date | source | configuration`; every data row has an
+    ISO date, a value containing a digit, a non-empty source and a non-empty configuration.
+- **One engine only.** The checks live inside `qp`, installed once per user/machine; nothing is
+  copied into the project and per-project overrides do not exist. `qp check` validates declared
+  local state and installed extension registries only; it does no repo-wide author, language or
+  personal-data scan and does not require a clean tree or a comparison against other people's
+  commits. The anti-leak guard is the exception: a layer path staged or tracked fails.
+- **Sources and truth.** The check verifies the format of `ext:` identifiers (`arXiv:id`,
+  `DOI:10.x/y`, `http(s) URL`) and that internal pointers resolve to non-empty project content
+  (project source files tracked; `QSTATE.md:line` names a valid data row); it does not check that a
   source exists online and a green run is not mathematical truth. The literature gate does that.
+  The check cannot verify a proof or a status; a green run is a coherent skeleton, not a result.
 - Registries are not filled for bureaucracy: rows are added before running probes and when
   something dies. A probe without gate, kill and budget does not pass the verifier.
 
 ## What Qdinger is not
 
-- It is not a project contract and does not say what to build: that, if needed, is `MATHhandoff.md`.
+- It is not a project contract and does not say what to build: that, if needed, is `QMATHhandoff.md`.
 - It is not a diary or a changelog: chronology has `history/`, decisions the contract.
 - It does not prove that a proof, a source, a number or a status is true: it checks the skeleton
   and its references; a green verifier is not mathematical truth. It cannot tell whether a
   valid-looking source exists online, only that `ext:` has a valid format.
+- It is not a repo memory or a shared guarantee: the layer is local to a clone/worktree, excluded
+  from git, and gives no guarantee to collaborators. It does not migrate a repo that still
+  carries a tracked protocol installation from an earlier phase; `qp init` refuses and reports the
+  tracked legacy files.
 - It is not a software protocol: no hour milestones, MVP, release, tag, CI, README, badge,
   manifest, Docker, CHANGELOG or licence.
-- It does not require any notes system or service, nor git beyond any repo, nor Python beyond 3.8.
-- It touches nothing outside the folder where it is installed.
+- It does not require any notes system or service, nor git beyond a repository, nor Python
+  beyond 3.8.
+- It changes no tracked project file: it writes only its local layer and the local git
+  configuration (exclude block, hooks configuration, worktree state) of the repository where it
+  is initialized.
 
-Qdinger-1 — 16/12/2026.
+Qdinger-1 — 18/12/2026.

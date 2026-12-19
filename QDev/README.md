@@ -1,47 +1,68 @@
 # QDev
 
-General software edition of the Self Pedantic Environment.
+## Who it is for / when not
 
-Protocols for general software repositories.
+For general software repositories maintained with AI agents: one memory core (QBoy), a written contract before code, and a local working layer with a commit gate. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
+When not: GPU / HPC repositories use [QHPC](../QHPC/README.md); mathematical and theoretical research repositories use [QMath](../QMath/README.md).
 
-| folder | protocol | entry point |
-|---|---|---|
-| `QBoy/` | memory protocol of a software repo: files, state and measured numbers | `QBoy/QBOY.md` |
-| `MrNavigator/` | author of the initial contract (`DEVhandoff.md`) of a new project | `MrNavigator/MrNavigator.md` |
+## Start here
 
-## Commands
+`qp` is installed once per user or machine from a Q-PROTOCOL checkout (`python install_qp.py`; check with `qp --version`). For a new project, run `git init -b main` and set the local git identity first; on an existing clone go straight to `qp init`.
 
-Run from the Q-PROTOCOL repository root.
+In the project clone:
 
 ```bash
-python QDev/QBoy/install.py <folder> --name <project>    # install QBoy in a project
-python QDev/QBoy/selftest.py                              # QBoy self-test; touches no project
-python QDev/MrNavigator/check_project.py <folder> [--author-email EMAIL] [--json]
+qp init qdev
 ```
 
-`check_project.py` runs seven mechanical checks on a project with QBoy installed: git author
-consistency, local documents out of git, personal data, tracked file language, state check, active
-hook, clean tree. It needs a git repository; without `--author-email` it uses the repository-local
-`user.email`.
+In a terminal, `qp init` with no family shows the menu for the three families and then for the compatible sub-protocols (`q` installs all compatible); `qp init qdev` skips the menu.
 
-`QDev/MrNavigator/suite.md` is stack-agnostic: the stack of each project is a decision of its
-`DEVhandoff.md` (§3), and its values go in §8. The GPU / HPC conventions live in `QHPC/MrContract/`.
+`qp init` writes only the local, ignored Q layer and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
 
-Specialist protocols are extensions under `tools/checks/*.py`: the core hook runs the staged memory
-check first and then each extension in sorted name order; an absent directory is a no-op. See
-`QBoy/QBOY.md` for the extension contract. A QDev project with QBoy installed can add:
+Then paste this prompt into your agent:
 
-- **QDebug** — defect cycle (`BUGS.md`): `python QDebug/install.py <folder> --name <project>`; see
-  `QDebug/README.md` and `QDebug/QDEBUG.md`.
-- **QMeasure** — provenance of `STATE.md` rows (`QMEASURE.json`): `python QMeasure/install.py <folder>
-  --name <project>`; see `QMeasure/README.md` and `QMeasure/QMEASURE.md`. It validates the fixed
-  five-column table `what | value | date | source | configuration`.
-- **QBench** — comparable benchmark declaration and gate (`docs/bench/qbench.json`):
-  `python QBench/install.py <folder>`; see `QBench/README.md` and `QBench/QBENCH.md`.
+```text
+Read the QDev family spec at <Q-PROTOCOL>/QDev/MrNavigator/MrNavigator.md (read-only; ask me for the checkout path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences: the idea, or the state of an existing repository>. Write ONLY QDEVhandoff.md in the project folder (no git writes, no commit, no code); stop and report in <=10 lines the contract path and the 2-3 heaviest decisions, then wait for my explicit go. After my go, the main session (not the contract author) runs qp verify.
+```
 
-Agent definitions are installed in user scope, never inside a project repository: for OpenCode,
-`~/.config/opencode/agents/<name>.md`. Whoever clones a project installs their own agents and may
-use another framework; the project repository contains no agent definitions. MrNavigator inspects
-the subagents available in user scope and lists the 2-5 chosen for the project in `§8.1` of the
-contract (or fewer with the reason; none is stated in `§0`), and the adversarial review calls a real
-reviewer subagent named in the contract, or `§0` records `adversarial review not performed`.
+`qp prompt qdev` prints this prompt.
+
+## What comes back
+
+`QDEVhandoff.md` (the contract written by MrNavigator) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qdev` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
+
+## Entry ritual
+
+`QAGENTS.md` is local and is not auto-read by frameworks unless the global Q-PROTOCOL auto-discovery rule is installed: `install_qp.py` adds it to the OpenCode, Claude Code and Cursor user configs (`--no-agent-rules` skips it). Without that rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+
+## Existing repository
+
+`qp init qdev` is local: it does not touch tracked files, rewrite history or rename project files. If the clone carries a tracked legacy protocol installation from an earlier phase, `qp init` stops with a message; there is no automatic adoption. `--dry-run` lists what would be created.
+
+## Extensions after the core
+
+Install after `qp init qdev`, on request; `qp` enforces compatibility and `--dry-run` shows without writing:
+
+- [QDebug](../QDebug/README.md) -- defect cycle with the local registry `QBUGS.md`: `qp add qdebug`
+- [QMeasure](../QMeasure/README.md) -- measurement provenance for `QSTATE.md` rows, with `QMEASURE.json`: `qp add qmeasure`
+- [QBench](../QBench/README.md) -- local benchmark declaration and coherence check under `Qbench/`: `qp add qbench`
+
+QDev supports all three extensions.
+
+## Manual commands
+
+```bash
+qp check                  # validate the local state on the working tree
+qp check --staged         # what the pre-commit hook runs (declarations local, project facts from the index)
+qp verify                 # check layer, ignore, hook and state coherence
+qp status                 # read-only summary; exit 0 present, 2 absent
+qp uninstall [--force]    # remove this worktree's layer (confirmation; --force without a TTY)
+qp restore                # restore this worktree's layer from its mirror after git clean or deletion
+qp prompt qdev            # print the contract prompt
+```
+
+The hook lives in `<git-common-dir>/qprotocol/hooks` with an absolute local `core.hooksPath`; if another tool overwrites that configuration, `qp verify` reports the failure and rerunning `qp init qdev` re-chains. `git clean -fdx` / `-fdX` deletes ignored files, including the layer; `qp restore` brings it back from the mirror in `<gitdir>/qprotocol/layer/`. `qp uninstall` removes only this worktree's layer, leaves shared ignore and hook entries while another installed worktree exists, and restores the previous hooks setup when the last layer leaves.
+
+Docs: [Local layer](../docs/local-layer.md) and [Commands](../docs/commands.md).
+
+To change family, remove this worktree's layer with `qp uninstall --force`, then run `qp init <new family>`.

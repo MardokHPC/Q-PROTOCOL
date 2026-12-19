@@ -1,13 +1,15 @@
 # QDebug — the defect cycle of a software repo
 
-> **QDebug-1 · 17/12/2026.** One registry, one rule, one automatic check.
-> QDebug is an extension: it needs one memory core (QBoy, QMan or Qdinger) in the same repository
-> and owns only its own files. It never duplicates or writes `AGENTS.md`, `HANDOFF.md`,
-> `PROJECT.json`, `tools/check_memory.py`, the registries of Qdinger or the core pre-commit hook.
+> **QDebug-1 · 17/12/2026.** One local registry, one rule, one built-in check.
+> QDebug is an extension of the local `qp` layer: it is added after a core (`QBoy-1`, `QMan-1` or
+> `Qdinger-1`) with `qp add qdebug` and owns only its own local file (`QBUGS.md`, resolved through
+> the layer mapping). It never duplicates or writes core files (`QAGENTS.md`, `QHANDOFF.md`,
+> `QPROJECT.json`, the core registry files), and its check is built into `qp`; no script or hook
+> is copied into the project.
 
 ## The rule
 
-**A defect without status and evidence does not exist.** Every defect lives in `BUGS.md` with an
+**A defect without status and evidence does not exist.** Every defect lives in `QBUGS.md` with an
 ID, a status and the evidence that status promises: reproduction, evidence/test, state, closure
 with a regression test.
 
@@ -31,74 +33,85 @@ The registry table is fixed:
 - `regression`: a `path[:line]` pointer to the regression test; required when `closed`.
 - No `|` inside table cells. Pointers are relative to the repository root, with no `..`, drive,
   symlink/junction/hardlink component or escape.
-- The pre-commit hook runs `tools/checks/qdebug.py --staged`, so pointers resolve in the git index
-  of the commit; run the check without `--staged` to resolve them in the working tree.
+- `QBUGS.md` is a local layer file and is never staged or tracked. The pre-commit hook installed
+  by `qp init` runs `qp check --staged`: the registry is read from the working tree and the
+  pointers resolve in the git index of the commit. Run `qp check` without `--staged` to resolve
+  the pointers in the working tree.
 
 ## The check
 
-`tools/checks/qdebug.py` is a deterministic local check using Python 3.8+ standard library and git
-only; it uses no network, credentials or hardware and runs in the hook path.
+The QDebug check is built into `qp` and enabled for the worktree when QDebug is added. It is a
+deterministic local check using Python 3.8+ standard library and git only; it uses no network,
+credentials or hardware and runs in the hook path through `qp check --staged`.
 
 ```bash
-python tools/checks/qdebug.py              # working tree
-python tools/checks/qdebug.py --staged     # git index, as the hook runs it
+qp check              # working tree
+qp check --staged     # git index, as the pre-commit hook runs it
 ```
 
 Exit codes follow the suite:
 
-- `0`: `BUGS.md` is a valid registry and every required pointer resolves;
+- `0`: `QBUGS.md` is a valid registry and every required pointer resolves;
 - `1`: a rule is violated (bad ID, duplicate ID, invalid status, malformed row, bad date, missing
   required field, unresolved or out-of-range pointer);
-- `2`: no verdict can be supported (missing `BUGS.md`, missing QDebug marker or table, `--staged`
-  outside the repository root, unreadable configuration); configuration errors never warn.
+- `2`: no verdict can be supported (missing `QBUGS.md`, missing QDebug marker or table, malformed
+  layout, layer absent, usage or configuration error); configuration errors never warn.
 
-It checks the registry skeleton and the existence of the cited lines: it does not run the
+The check validates the registry structure and the existence of the cited lines: it does not execute the
 reproduction command, does not execute tests and does not prove that a bug is fixed. The test run
 remains the project's own evidence; the check makes the evidence pointer and the cycle mechanical.
 
 ## How to install
 
-From the Q-PROTOCOL repository root:
+QDebug is added to an existing local layer, after the core:
 
 ```bash
-python QDebug/install.py <folder> --name <project> [--force] [--dry-run]
+qp add qdebug [--dry-run]
 ```
 
-Prerequisites: the folder already has a memory core (`QBoy-1`, `QMan-1` or `Qdinger-1`) and a
-pre-commit hook with the extension dispatcher (use the core installer's `--update-tools` on an
-older core).
+Prerequisites: the clone has a core layer installed with `qp init qdev|qhpc|qmath` (so its
+protocol is `QBoy-1`, `QMan-1` or `Qdinger-1`), and `qp verify` is green. QDebug supports all three
+cores; a folder without a core layer or with an unsupported protocol is refused with exit `2` and
+nothing is written.
 
-- **additive**: writes only `BUGS.md` and `tools/checks/qdebug.py`; a second run skips both;
-- `--force` overwrites only QDebug-1 files (marker `<!-- QDebug-1 -->` in `BUGS.md`, `# QDebug-1`
-  in the check); a foreign `BUGS.md` or check is refused and nothing is written;
-- refuses a missing or incomplete memory core, or a core hook that does not run `tools/checks/*.py`,
-  with exit `2` and no writes;
-- symlinks, junctions, reparse points, hardlinked targets and escapes stop with exit `3` and
-  nothing is written;
-- `--dry-run` shows without writing;
-- the installer never edits the core hook, `PROJECT.json`, `AGENTS.md`, `HANDOFF.md`,
-  `tools/check_memory.py` or the `.gitignore`; the core hook already runs `tools/checks/*.py`.
+- **local only**: `qp add` writes only QDebug's data file, the registry carrying the QDebug-1
+  marker (`<!-- QDebug-1 -->`), default `QBUGS.md`. The physical name is resolved through the
+  per-worktree mapping in `<gitdir>/qprotocol/names.json`: a collision prepends another `Q` and
+  records the result. The file is excluded through the layer's anchored exclude block and is
+  never staged or tracked; the leak guard fails `qp check` when a layer path is staged or tracked.
+- **built-in check**: no check script is copied into the project; the QDebug check lives in `qp`
+  and is enabled for the worktree when QDebug is added.
+- **additive and idempotent**: a second run skips the existing QDebug-1 registry; a pre-existing
+  file without the QDebug-1 marker at the resolved path is refused with exit `2` and nothing is
+  written; `--dry-run` shows without writing.
+- `qp add qdebug` never edits core files (`QAGENTS.md`, `QHANDOFF.md`, `QPROJECT.json`,
+  `QSTATE.md`), the project's own files (`BUGS.md`, tracked documents, `.gitignore`) or the hook.
+  There is no installer and no per-extension hook.
 
-The folder is ready when the hook is active (`git config core.hooksPath` prints `tools/hooks`; after
-a clone run `git config core.hooksPath tools/hooks`). A project without `tools/checks/` is
-unchanged; the core hook treats an absent directory as a no-op.
+The folder is ready when `qp verify` is green and `qp status` shows the resolved registry name.
+The pre-commit hook managed by `qp init` runs any pre-existing hook first (as the delegate,
+never disabled) and, when that succeeds, `qp hook pre-commit`, which runs `qp check --staged`
+across the core and every installed extension.
 
 ## The cycle in practice
 
-1. Add an `open` row in `BUGS.md` with the symptom and date; stage and commit.
+1. Add an `open` row in `QBUGS.md` with the symptom and date; stage and commit the project change
+   (the registry stays local and is never staged).
 2. Reproduce the defect and add a test or artifact that shows it; change the row to `reproduced`
-   with the reproduction command and `evidence` as `path[:line]`; stage both and commit. The hook
-   blocks the commit if the evidence pointer does not resolve in the staged index.
+   with the reproduction command and `evidence` as `path[:line]`; stage the project files and
+   commit. The hook blocks the commit if the evidence pointer does not resolve in the staged index.
 3. Fix the defect and add a regression test; change the row to `closed` and point `regression` at
-   the regression test; stage and commit. The hook blocks a `closed` row without a resolving
-   regression pointer.
+   the regression test; stage the project files and commit. The hook blocks a `closed` row without
+   a resolving regression pointer.
 
-If a later commit removes or breaks a cited line, the hook blocks it until `BUGS.md` is updated.
+If a later commit removes or breaks a cited line, the hook blocks it until `QBUGS.md` is updated.
 
 ## Removing QDebug
 
-Delete `BUGS.md` and `tools/checks/qdebug.py`. Nothing in the core's state files changes, and the
-core hook returns to its no-op for an absent `tools/checks/`.
+QDebug installs no code in the project. `qp uninstall` removes this worktree's local layer (core
+and extensions), including the QDebug registry, without touching the project's tracked files. If
+the registry is deleted or lost to a clean, `qp restore` restores the local copy from the layer
+mirror in `<gitdir>/qprotocol/layer/`.
 
 ## What QDebug is not
 

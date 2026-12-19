@@ -1,118 +1,187 @@
-# QBoy — the memory protocol of a software repo
+# QBoy — the local memory protocol of a software repository
 
-> **QBoy-1 · 22/11/2026.** Five rules, four files, one automatic check.
-> It depends on no other document: a project can use QBoy alone, beside an initial contract, or on a
-> repository that has already started. QBoy names and changes nothing that is not its own.
+> **QBoy-1 · 18/12/2026.** Five rules, one local layer, one check.
+> The protocol engine is `qp`, installed once per user; in each clone `qp init qdev` creates a
+> local layer of Q-prefixed files in the working tree, excluded from git and never tracked.
+> It depends on no other document: a project can use QBoy alone, beside an initial contract
+> (`QDEVhandoff.md`), or on a repository that has already started. QBoy names and changes nothing
+> that is not its own and never commits.
 
 ## The five rules
 
 1. **One fact, one owner.** Every piece of information has one file that owns it. The others point
    to it. That is how drift starts: the same table in five places, and the oldest wins because
    nobody knows which one is true.
-2. **A number without date, source and configuration is not quoted.** If it is not in `STATE.md`
+2. **A number without date, source and configuration is not quoted.** If it is not in `QSTATE.md`
    with those three elements, it does not exist. Measure it, or say it is not there.
-3. **`HANDOFF.md` is overwritten, not a diary.** One page: where we are, what is open, the next
-   three moves. Chronology goes to `history/`.
+3. **`QHANDOFF.md` is overwritten, not a diary.** One page: where we are, what is open, the next
+   three moves. Chronology goes to the project's `history/`.
 4. **The automatic check beats memory.** If a fact can be checked with a command, check it:
-   `PROJECT.json` declares the state, `tools/check_memory.py` compares it with reality, the
-   `pre-commit` runs it by itself.
+   `QPROJECT.json` declares the state, `qp check --staged` compares the local declarations with
+   the project facts in the git index, and the `pre-commit` hook runs it by itself.
 5. **Nothing is deleted; things are moved.** Chronology to `history/`, retired measurements to a
    blacklist, old files to `_archive/`.
 
-## Files and who owns what
+## Local layer and who owns what
 
-| file | owns | when it is written |
+`qp init qdev` creates the layer in the working tree; every protocol file is local, ignored and
+never tracked.
+
+| file (default physical name) | owns | when it is written |
 |---|---|---|
-| `AGENTS.md` (or the name in `"agents"`) | routing, session protocol, invariants, traps | almost never: it is the operating contract |
-| `DEVhandoff.md` (if it exists) | **direction, decisions, project standards** | when a decision changes: it is updated, and §0 says what changed |
-| `HANDOFF.md` | live state: version, done, open, next 3 moves | **at every end of session, overwritten** |
-| `PROJECT.json` | machine state: version, branch, release commit, tag, manifest, image | at every release |
-| `STATE.md` | measured numbers | when a number is born to defend |
-| `history/YYYY-MM.md` | chronology | appended, never rewritten |
+| `QAGENTS.md` (or the name in `"agents"`) | routing, session protocol, invariants, traps | almost never: it is the operating contract |
+| `QDEVhandoff.md` (if it exists) | **direction, decisions, project standards** | when a decision changes: it is updated, and §0 says what changed |
+| `QHANDOFF.md` (the `"live_state"`) | live state: version, done, open, next 3 moves | **at every end of session, overwritten** |
+| `QPROJECT.json` | machine state: protocol version `QBoy-1`, version, branch, release commit, tag, manifest, agents, live state | at every release |
+| `QSTATE.md` | measured numbers | when a number is born to defend |
+| `QVERSION` | the declared version, only when the project has no tracked `VERSION` | when the version is set; a project `VERSION` is never touched |
+| `history/YYYY-MM.md` | chronology (project-owned, not part of the layer) | appended, never rewritten |
 | optional notes file (if you use one) | decisions and lessons | when a decision is born |
 
-`STATE.md` **is not born with the project**: it appears the day the first measurement exists. An
-empty numbers file is the first decorative thing one writes and the last one updated.
+A number enters `QSTATE.md` only with date, source and configuration. `QSTATE.md` **is not born
+with the project**: it appears the day the first measurement exists, and an empty numbers file
+would be decorative.
 
-**`DEVhandoff.md` is gold.** If it exists, it is the first document to read: it says what we
-build, with which conventions and in what order. QBoy does not duplicate it and does not write it —
-it is not QBoy's — but it puts it at the top of the routing and in the session protocol. On
-contradiction it wins on decisions; numbers stay with `STATE.md`. One fact, one owner: even when
-the fact is big.
+Physical names: every protocol file carries a `Q` prefix by default, so it never collides with the
+project's own `AGENTS.md`, `PROJECT.json`, `HANDOFF.md`, `VERSION` or future upstream files.
+`qp` resolves the names from one table and records them per worktree in
+`<gitdir>/qprotocol/names.json`; a name already taken gets another `Q`; a file at an
+already-mapped destination that is not protocol-owned is refused (exit 2), never overwritten.
+Project-owned files are never renamed or touched. The layer
+is excluded through a marked block with root-anchored patterns in
+`<git-common-dir>/info/exclude`; no tracked ignore or attributes file is edited. A mirror of the
+layer is kept in `<gitdir>/qprotocol/layer/`; `qp restore` restores the layer after deletion or
+`git clean` (warning: `git clean -fdx`/`-fX` deletes ignored files).
+
+**`QDEVhandoff.md` is gold.** If it exists, it is the first project document to read after
+`qp verify`: it says what we build, with which conventions and in what order. QBoy does not
+duplicate it and does not write it — the contract author (MrNavigator) writes only that single file
+and never runs git — but it is the first pointer in the routing and in the session protocol. On
+contradiction it wins on decisions; numbers stay with `QSTATE.md`; `QAGENTS.md` wins on routing.
+`QAGENTS.md` is local; agents read it automatically when the global Q-PROTOCOL auto-discovery rule is
+installed (`install_qp.py` wires OpenCode, Claude Code and Cursor); otherwise the entry ritual is
+running `qp verify` and opening `QAGENTS.md`.
 
 ## How to install
 
-From the repository root:
+`qp` is installed once per user or machine from the Q-PROTOCOL checkout root:
 
 ```bash
-python QDev/QBoy/install.py <folder> --name <project>
+python install_qp.py
 ```
 
-- **additive**: overwrites nothing that exists; prints what it created and what it skipped;
-- **`.gitignore`**: creates it if missing; if it exists, **appends** the block of local documents
-  (`DEVhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`) without touching the project's rules;
-- **`.gitattributes`**: creates it or appends the hook rule (`tools/hooks/* text eol=lf`), so the hook
-  stays LF across checkouts even with `core.autocrlf=true`;
-- if `AGENTS.md` already exists, the skeleton goes to **`QBOY.md`** and `PROJECT.json` declares it in
-  `"agents"`: the project's file is not touched and the operating contract exists anyway;
-- `--dry-run` shows without writing;
-- `--live-state HANDOFF.md` writes the live state at that path: a relative path inside the folder, not
-  a reserved name or under `tools/` or `history/`;
-- `--force` overwrites existing files, and is the only way to do so;
-- `--with-state` also creates `STATE.md`;
-- `--version`, `--branch` so they are not guessed;
-- `--update-tools` needs an existing valid `PROJECT.json`; it copies only `tools/check_memory.py` and
-  `tools/hooks/pre-commit`, updates `.gitattributes` and never touches the other files; use it to
-  update the checker and the hook, not `--force`;
-- if the folder is the root of a git repo, the installer sets `core.hooksPath` (unless another value is
-  already set) and puts the hook in the index with mode 100755; inside a parent repo it leaves the
-  parent alone; if it is not a repo, it prints the command to run when it becomes one. After a clone,
-  rerun `git config core.hooksPath tools/hooks` (config does not travel with the clone; the executable
-  bit does).
-- The hook runs `python tools/check_memory.py --staged` from the repo root on the git index, then
-  every extension check in `tools/checks/*.py` on the same index; if no working Python 3 is found
-  (`python3`, `python`, `py -3`) it blocks the commit.
+It installs the zipapp and its launchers in the user bin (no pip, no PyPI, Python 3.8+ standard
+library and git only) and does nothing until run in a folder. For a new project run
+`git init -b main` and set the local git identity first; on an existing clone go straight to
+`qp init qdev`. Then, from any folder inside each clone:
+
+```bash
+qp init qdev [--name <project>] [--dry-run]
+```
+
+- **anchored to the repository**: `qp` resolves the git toplevel and works from subfolders; outside
+  a repository it refuses (exit 2);
+- **additive and idempotent**: it creates `QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md` (plus
+  `QVERSION` only when the project has no tracked `VERSION`), the per-worktree mapping, exclude
+  block and hook; it overwrites nothing, keeps an existing `QDEVhandoff.md`, and refuses a foreign
+  file at a layer name (exit 2);
+- **`--dry-run`** prints what would be created or skipped and writes nothing;
+- **no git write**: `qp` never stages, commits or edits tracked ignore or attributes files;
+- **tracked legacy protocol refused**: tracked `PROJECT.json`, `tools/check_memory.py` or
+  `core.hooksPath=tools/hooks` stop `init` with a message; there is no auto-migration;
+- **hook chaining**: local `core.hooksPath` is set to the absolute normalized path of
+  `<git-common-dir>/qprotocol/hooks/`, which holds LF proxy wrappers for every standard Git client
+  hook. `qp init` records the effective hooks setup Git would run without qp (the previous
+  `core.hooksPath` value with its scope, or the default `<common>/hooks` directory) as the
+  delegate: each wrapper runs the delegate hook of the same name with the original arguments and
+  cwd and keeps its exit status; `pre-commit` runs the delegate first and, only if it succeeds,
+  runs `qp hook pre-commit`. Existing setups are chained, never disabled or replaced. If another
+  tool overwrites `core.hooksPath`, `qp verify` reports the failure and rerunning `qp init qdev`
+  re-chains.
+  `qp uninstall` restores the previous local value (or unsets it) when the last layer leaves;
+- **worktrees**: hook and `core.hooksPath` are common to the repository; layer, mapping and mirror
+  are per worktree.
+- **contract flow**: the contract prompt sends MrNavigator to read the spec and write only
+  `QDEVhandoff.md`, then stop with a report of at most 10 lines. After the user's explicit go the
+  main session runs `qp verify` (and `qp init qdev` only if the layer is missing); M0 makes no
+  commit of its own and the first normal project commit, when there is something to commit, goes
+  through the pre-commit hook.
+
+## Hook, check and verify
+
+- The `pre-commit` chain carries no check logic of its own: after the delegated `pre-commit` hook
+  (if any) succeeds, the wrapper runs `qp hook pre-commit`, which resolves the current worktree. No
+  layer in this worktree → notice and allow; layer present → `qp check --staged`; `qp` missing or
+  broken → message and block (exit 1). If the delegate exits non-zero, its status is returned and
+  the qp step is skipped.
+- `qp check [--staged]` validates the local declarations (`QPROJECT.json`, `QSTATE.md`, `QBUGS.md`,
+  `QMEASURE.json`, `Qbench/…`) against project facts read from the git index (`--staged`;
+  working tree otherwise). Exit codes: **0** pass, **1** rule or threshold violated or leak, **2**
+  configuration, usage, unsupported protocol or missing layer. The leak guard fails (exit 1) if any
+  layer path is staged or tracked (exact resolved names, case-insensitive). `--no-verify` and a
+  disabled hook are a local choice; nothing records or polices them.
+- `qp verify` checks installation integrity only (exit 0/1/2), printed as three lines: mapping
+  coherent and files present; every layer path ignored by the anchored block and not tracked or
+  staged; hook active (local `core.hooksPath` resolves to the protocol hooks directory, wrapper set
+  present and delegate recorded; exec bit on POSIX, none on Windows) and state consistent
+  (`qp check` on the working tree).
+- `qp status` is read-only (exit 0 present, 2 absent); `qp restore` brings the layer back from the
+  mirror; `qp uninstall [--force]` removes this worktree's layer and nothing else — shared proxy
+  wrappers and exclude block stay while another installed worktree exists, and the last uninstall
+  restores the previous hooks setup; without a TTY it requires `--force`; `qp prompt qdev` prints
+  the family prompt.
 
 ## The three ways to use it
 
 | scenario | what changes |
 |---|---|
-| **QBoy alone** | `AGENTS.md` also holds the invariants. It is the default: nothing else is needed |
-| **QBoy + an initial contract** | the contract is gold and lives outside git: `AGENTS.md` points to it in one line and does not copy it. The only possible overlap is the invariants: whoever owns them writes them. The decision belongs to the project, not the protocol |
-| **already-started project** | `--dry-run` shows the gaps; the installation writes only those. If the state already lives in another file, `--live-state` points there and nobody renames anything |
+| **QBoy alone** | `qp init qdev` creates the local layer; `QAGENTS.md` also holds the invariants. It is the default: nothing else is needed |
+| **QBoy + an initial contract** | `QDEVhandoff.md` is gold and lives in the local layer: `QAGENTS.md` points to it in one line and does not copy it. The only possible overlap is the invariants: whoever owns them writes them. The decision belongs to the project, not the protocol |
+| **already-started project** | `qp init qdev` only adds the local Q-prefixed layer: the project's own `AGENTS.md`, `PROJECT.json`, `HANDOFF.md`, `VERSION`, docs and code are not renamed or touched. `--dry-run` shows what would be created |
 
-## Extensions (`tools/checks/`)
+## Extensions (`qp add`)
 
-QBoy is the single memory core of a repository; specialist protocols are extensions, never a second
-core. The pre-commit hook is the only entry point: it first runs `python tools/check_memory.py
---staged` on the git index, then, if `tools/checks/` exists, every `tools/checks/*.py` in sorted name
-order with `--staged`, from the repository root and with the same Python 3 interpreter. Any non-zero
-exit from the core or from an extension blocks the commit and names the failing script; an absent or
-empty `tools/checks/` directory is a no-op. The core check stays first and unchanged.
+QBoy is the single memory core of a repository; specialist protocols are extensions, never a
+second core. After the core:
+
+```bash
+qp add qdebug|qmeasure|qbench [--dry-run]
+```
+
+Compatibility: QDebug on all cores; QMeasure on QBoy and QMan only (refused on QMath, exit 2);
+QBench on all cores. Extension files are local Q-prefixed layer files under the same exclude block
+and mirror (QDebug `QBUGS.md`, QMeasure `QMEASURE.json` validating the rows of `QSTATE.md` when it
+exists, QBench `Qbench/qbench.json` and `Qbench/<id>/{baseline,candidate,comparison}.json`).
+`qp check` and the pre-commit hook run the core check and the installed extensions.
 
 An extension:
 
-- owns only its own namespaced files and never `AGENTS.md`, `HANDOFF.md`, `PROJECT.json` or
-  `tools/check_memory.py`;
-- puts its check at `tools/checks/<name>.py` with exit `0` pass, `1` violated rule or threshold, `2`
-  verdict that cannot be supported; configuration errors are non-zero and never warnings;
+- owns only its own namespaced files and never `QAGENTS.md`, `QHANDOFF.md`, `QPROJECT.json`,
+  `QDEVhandoff.md` or `QSTATE.md`;
+- exits `0` pass, `1` violated rule or threshold, `2` verdict that cannot be supported;
+  configuration errors are non-zero and never warnings;
 - never writes the core's state files from the hook;
-- runs in the hook without network, credentials or hardware, using Python 3.8+ standard library and
-  git only.
+- runs without network, credentials or hardware, using Python 3.8+ standard library and git only.
 
 ## Maintenance
 
-- The protocol has a **version** (`QBoy-1`) and projects declare it in `PROJECT.json`:
-  that is how you know which are behind without guessing.
-- **One `tools/check_memory.py` only.** If every project has a modified copy, at the first bug five
-  get fixed. The file is copied unchanged; the differences are declared in the JSON.
-- **The template tests itself**: `python QDev/QBoy/selftest.py` mounts its cases in a temporary
-  folder and touches no project. `--keep` leaves the folder to look at.
-- If the method changes, change it here and bump the version. No exceptions are appended.
+- The protocol has a **version** (`QBoy-1`) and projects declare it in `QPROJECT.json`
+  (`"protocol": "QBoy-1"`): an unknown protocol version is refused with exit 2.
+- **No script is copied into the project.** The engine is `qp`, installed once per user/machine:
+  a fix reaches every project with the next `qp` installation; project differences are declared in
+  `QPROJECT.json` and the other Q files, never by editing a copy.
+- **The engine tests itself**: the `qp` self-test mounts temporary repositories, fixtures and
+  worktrees and touches no project.
+- If the method changes, change it here and bump the protocol version. No exceptions are appended.
 
 ## What QBoy is not
 
 - It is not a project contract and it does not say what to build.
+- It is not a repository memory: the layer is local to each clone or worktree, never tracked or
+  published, and it gives no guarantee to collaborators or across machines.
+- It is not a history proof, a CI gate, a server gate or a team policy: a hook bypass is a local
+  choice and nothing records it.
 - It is not a diary and not a changelog: those have their own files.
-- It does not require any notes system, nor git beyond any repo, nor Python beyond 3.8.
-- It does not touch anything outside the folder in which it is installed.
+- It does not require a notes system, a package manager, network access or Python beyond 3.8.
+- It does not touch any project-owned file (`AGENTS.md`, `PROJECT.json`, `VERSION`, `docs/bench/`,
+  code) and never commits.

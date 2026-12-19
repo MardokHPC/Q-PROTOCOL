@@ -1,43 +1,43 @@
 # QMeasure
 
-Measurement-provenance extension for repositories that already have a QBoy-1 (QDev) or QMan-1
-(QHPC) memory core. One strict table in `STATE.md`, one QMeasure-owned configuration file
-(`QMEASURE.json`), one deterministic check (`tools/checks/qmeasure.py`). It never duplicates
-`AGENTS.md`, `HANDOFF.md`, `PROJECT.json`, `tools/check_memory.py` or `STATE.md`. Qdinger already
-validates its own `STATE.md` rows and is out of scope for QMeasure-1.
+Measurement-provenance extension for repositories that already have a `QBoy` (QDev) or `QMan` (QHPC) core. One strict row schema in `QSTATE.md`, one local configuration file (`QMEASURE.json`), one deterministic check executed by `qp`. Qdinger already validates its own `QSTATE.md` rows, so QMath is out of scope: `qp add qmeasure` is refused there.
 
-| file | owns |
-|---|---|
-| `QMEASURE.md` | protocol document: row schema, configuration definitions, exit codes, install, removal |
-| `skeleton/QMEASURE.json` | installed configuration template with the QMeasure-1 marker |
-| `skeleton/tools/checks/qmeasure.py` | installed check: exit 0 valid, 1 rule violated, 2 configuration error |
-| `install.py` | additive installer for `QMEASURE.json` and `tools/checks/qmeasure.py` |
-| `selftest.py` | self-test in temporary folders, touching no real project |
+## What it does
 
-## Commands
+A measurement row without date, source, artifact or command link, and configuration does not exist. Every measured number lives in the fixed table of `QSTATE.md`:
 
-Run from the Q-PROTOCOL repository root:
-
-```bash
-python QMeasure/install.py <folder> --name <project>    # install with a QBoy or QMan memory core
-python QMeasure/install.py <folder> --dry-run           # show without writing
-python QMeasure/selftest.py                             # self-test; touches no project
+```text
+| what | value | date | source | configuration |
+|---|---|---|---|---|
 ```
 
-After installing, in the project folder:
+Each data row has exactly five non-empty cells: `what` is the measured quantity; `value` contains at least one digit; `date` is an ISO date (`YYYY-MM-DD`); `source` is either a project-owned artifact at a repository-relative path with its SHA-256 hash or a `cmd:<command-id>` declared in `QMEASURE.json`; `configuration` is an identifier declared in `QMEASURE.json`.
+
+`QMEASURE.json` declares the configurations (the environment, runtime, toolchain, hardware and settings a number belongs to) and the commands a row may cite. The check validates the row schema, resolves every source and configuration identifier, recomputes the artifact hash and never runs a command. A missing, empty or invalid `QMEASURE.json`, an unknown configuration or an unknown command identifier is a configuration error (exit `2`), never a warning. When `QSTATE.md` is absent there is nothing to verify (exit `0`). QMeasure owns only `QMEASURE.json`; the rows of `QSTATE.md` stay with the core, and `qp add qmeasure` does not create `QSTATE.md` (it appears with the first measurement).
+
+## Compatibility
+
+Works with QDev (`QBoy`) and QHPC (`QMan`) cores. QMath (`Qdinger`) is refused: Qdinger already validates its own `QSTATE.md` rows, so QMeasure is not available there.
+
+## Install and check
+
+Install in the project folder after `qp init qdev|qhpc`:
 
 ```bash
-python tools/checks/qmeasure.py              # validate STATE.md against the working tree
-python tools/checks/qmeasure.py --staged     # what the pre-commit hook runs
+qp add qmeasure             # create QMEASURE.json in the local layer
+qp add qmeasure --dry-run   # show without writing
 ```
 
-## Proof
+`qp add` is additive and idempotent and records the file in this worktree's mapping. `QMEASURE.json` and `QSTATE.md` are local: they are excluded from git by the layer's ignore block, never committed, and the leak guard blocks staging or tracking them.
 
-`python QMeasure/selftest.py` creates temporary git repositories with a memory core (QBoy and QMan)
-plus QMeasure, then proves: a valid `STATE.md` table with a hashed artifact and a declared command
-passes; bad date, empty source, altered artifact hash, missing table row and undeclared command
-exit `1`; unknown or undefined configuration exits `2`; an absent `STATE.md` is a documented no-op
-(exit `0`); a valid fixture passes the commit through the core hook and an invalid fixture blocks
-it naming `tools/checks/qmeasure.py`; the check reads the staged index (`--staged`) and not the
-working tree; the installer is additive, refuses a missing/unsupported core or a foreign file, and
-leaves every core file byte-identical.
+The check runs through `qp`:
+
+```bash
+qp check                  # working tree
+qp check --staged         # what the pre-commit hook runs
+qp verify                 # installation integrity, including the installed extension
+```
+
+Exit codes: `0` valid table and provenance, or `QSTATE.md` absent; `1` a rule is violated (malformed table or row, placeholder or empty field, value without a digit, bad date, malformed source, missing or empty artifact, changed artifact hash); `2` no verdict can be supported (missing or invalid `QMEASURE.json`, missing protocol marker, missing or unknown configuration or command identifier, undefined/empty configuration definition, multiple fixed-header tables, unsupported core, layer absent, usage error). The check uses Python 3.8+ standard library and git only, with no network, credentials or hardware.
+
+`QMEASURE.md` is the full protocol document.

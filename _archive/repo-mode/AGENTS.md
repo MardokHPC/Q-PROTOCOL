@@ -45,7 +45,7 @@ that is not part of a protocol.
 - **Tracked documents are in English**: code, README, docs, templates, checklists, commit messages
   and every tracked document; local contracts follow the same rule and never ship.
 - **Every protocol has a self-test**: a protocol change is not done until its self-test passes and
-  both `check_project.py` scripts remain green on this repository.
+  all `check_project.py` scripts remain green on this repository.
 - **One memory core per repository**: QBoy, QMan or Qdinger; specialist protocols are extensions
   and never a second memory core.
 - **Agent definitions live in user scope**: subagents are installed in the framework's user folder
@@ -63,6 +63,7 @@ python QHPC/QMan/selftest.py                 # QMan self-test
 python QMath/Qdinger/selftest.py             # Qdinger self-test
 python QDev/MrNavigator/check_project.py .   # 7 checks on this repository
 python QHPC/MrContract/check_project.py .    # 7 checks on this repository
+python QMath/OpenAimer/check_project.py .    # 7 checks on this repository
 ```
 
 ## Traps already paid for

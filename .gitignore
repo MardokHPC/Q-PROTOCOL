@@ -1,8 +1,7 @@
 __pycache__/
 *.pyc
-# --- QBoy: local documents do not ship ---
-DEVhandoff.md
-HANDOFF.md
-*_REVIEW.md
-PLAN_*.md
-# --- end QBoy ---
+*.pyo
+build/
+dist/
+*.egg-info/
+*.pyz

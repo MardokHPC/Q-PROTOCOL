@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qprotocol"
+version = "0.1.0"
+description = "Local stealth protocol engine (qp) for repositories maintained with AI agents"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { file = "LICENSE" }
+authors = [{ name = "Taiola Simone (MardokHPC)" }]
+dependencies = []
+
+[project.scripts]
+qp = "qp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["qp*"]
+
+[tool.setuptools.package-data]
+"qp.data" = ["*/*.md", "*/*.txt", "*/*.json"]

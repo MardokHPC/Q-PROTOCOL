@@ -4,7 +4,7 @@
 document. It exists to stop reinventing the conventions, not to replace them.
 
 QDev does not choose the language, the runtime or the repository layout: each project decides its
-stack in §3 of `DEVhandoff.md`. The invariants below hold across stacks; the concrete values for
+stack in §3 of `QDEVhandoff.md`. The invariants below hold across stacks; the concrete values for
 the chosen stack (paths, commands, versions) go in §8 with their source.
 
 ---
@@ -48,10 +48,15 @@ command.
 
 ## Exit codes of gates
 
-- **0** pass/improvement, **1** regression or violated threshold, **2** verdict that cannot be
-  supported (invalid comparison: different input, different schema, incompatible units).
+- **0** pass/improvement, **1** regression, violated threshold or leak, **2** verdict that cannot be
+  supported (invalid comparison: different input, different schema, incompatible units) or a
+  configuration, usage, unsupported-protocol or missing-layer error.
 - The **2** is what separates a gate from a grep: when you cannot decide, you say so.
 - Same schema in every repo; configuration errors are non-zero exits, not warnings.
+- The protocol gate uses the same codes: the pre-commit hook first runs the delegated `pre-commit`
+  hook (when one exists) and, only if it succeeds, runs `qp check --staged` (0 pass, 1 violated
+  rule/threshold or staged/tracked layer leak, 2 configuration/usage/unsupported protocol/missing
+  layer); any non-zero result blocks the commit.
 
 ## Testing
 
@@ -91,10 +96,18 @@ after the lockfile is committed.
 - **Git identity per repo, never the global one**: `<Name> <<id>+<handle>@users.noreply.github.com>`
   (the GitHub noreply address of the account). Set it with `git config user.name` / `user.email`
   right after `git init`. A personal email must not appear in any commit: the author is public data.
-- **Local documents, never published**: `DEVhandoff.md`, `HANDOFF.md`, `*_REVIEW.md`, `PLAN_*.md`.
-- Code, README, docs, commit messages, CHANGELOG and **every tracked document** (`AGENTS.md`
-  included) are in **English**. The local contract is local and never published; keep it in English
-  too. Do not mix: the file people find is the one they read.
+- **Local protocol layer, never published**: `qp init qdev` creates Q-prefixed local files in the
+  working tree — `QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md` and `QVERSION` (only when the project
+  has no tracked `VERSION`). The contract author writes `QDEVhandoff.md`; `QSTATE.md` is not created
+  by init and appears with the first measured number; extensions add files such as `QBUGS.md`,
+  `QMEASURE.json` and `Qbench/`. They are excluded through a marked block with root-anchored
+  patterns in `<git-common-dir>/info/exclude`; no tracked ignore or attributes file is edited,
+  nothing in the layer is tracked or committed, and `qp` never commits. The layer is per worktree;
+  project-owned files (`AGENTS.md`, `PROJECT.json`, `VERSION`, `docs/bench/`, code) are not
+  touched.
+- **English everywhere**: code, README, docs, commit messages, CHANGELOG and **every tracked
+  document** are in **English**. The local layer (`QAGENTS.md` and `QDEVhandoff.md` included) is
+  never published; keep it in English too. Do not mix: the file people find is the one they read.
 
 ## README
 
@@ -115,29 +128,45 @@ reproduces it. **No number without an artifact.**
 
 ## Docs
 
-- One file per subsystem in `docs/`, plus `docs/bench/` with raw reports when there are measurements.
+- One file per subsystem in `docs/`, plus `docs/bench/` with raw reports when there are measurements
+  (project-owned and tracked; the local `Qbench/` files are a local declaration, not a shared
+  reviewable gate).
 - `docs/` explains the *why*; the code holds only invariants, platform traps and "why it is not
   obvious". Comment density in the code: ~3% of lines as a guide, no comment block over 3 lines.
   Prose goes in the docs, not in the sources.
-- The changelog follows Keep a Changelog; a change of decision is §0/§3 of `DEVhandoff.md`, never a
+- The changelog follows Keep a Changelog; a change of decision is §0/§3 of `QDEVhandoff.md`, never a
   second decision log.
 
 ## Security and data
 
-- No secret, token, key or personal data in a tracked file. `.env` files are ignored; a committed
-  `.env.example` lists names only. The pre-commit and `check_project.py` catch accidental leaks.
+- No secret, token, key or personal data in a tracked file. `.env` files are never committed; a
+  committed `.env.example` lists names only.
+- The pre-commit hook runs `qp check --staged`: its leak guard fails (exit 1) if any local layer
+  path is staged or tracked, and `qp verify` confirms every layer path is ignored by the anchored
+  block and not tracked or staged. Nothing is scanned repo-wide across other people's history.
 - Logs and error messages do not contain credentials or personal data.
 - Runtime dependencies are minimal and declared; adding one is a decision (§3) with its reason.
 
 ## Process
 
+- **Verification:** after initialization and at the start of every session, `qp verify` exits 0 and
+  prints its three lines (mapping coherent and files present; every layer path ignored and
+  untracked; hook active with the wrapper set and delegate recorded, and state consistent). `qp`
+  is installed once per user/machine; the project carries no copy of the protocol scripts.
+  `QAGENTS.md` is not auto-read: the startup prompt runs `qp verify` and opens `QAGENTS.md`.
+- **Contract flow:** new project: `git init -b main` with local identity, then `qp init qdev`;
+  existing clone: `qp init qdev` only. The contract prompt sends MrNavigator to write only
+  `QDEVhandoff.md` and stop; after the user's explicit go the main session runs `qp verify` (and
+  `qp init qdev` only if the layer is missing). M0 makes no commit of its own: commits are normal
+  project commits, through the pre-commit hook, when there is something to commit.
 - **Never PRs.** Software is published with direct pushes to `main`.
 - Publish at the MVP, not at the idea: tag `v1.0.0` + Release with the notes, only when the CI is
   green **on the published commit**; notes contain no unmeasured promises.
 - Imperative, specific commits, one per logical unit; no "wip". Fixes and rethinks stay in the
   commits and in the docs.
 - SemVer + `CHANGELOG.md` in Keep a Changelog format.
-- `.gitattributes` with `* text=auto eol=lf`; `.gitignore` for build output and local documents.
+- Tracked text files use LF line endings; build output stays out of git. The protocol layer is
+  excluded through `<git-common-dir>/info/exclude`, never tracked.
 - A repo of the suite does not depend on another **in the library**: only tools, bench and demos may
   use it via a pinned version. Integration is a separate demo repo, not a merge.
 
